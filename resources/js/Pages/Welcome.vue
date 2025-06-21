@@ -8,7 +8,7 @@
           <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
             <span class="text-white font-bold text-xl">✨</span>
           </div>
-          <span class="text-2xl font-bold text-slate-800">CleanBooking</span>
+          <span class="text-2xl font-bold text-slate-800">SavaClean</span>
         </div>
         <div class="space-x-4">
           <button class="text-slate-600 hover:text-blue-600 font-medium">Login</button>
