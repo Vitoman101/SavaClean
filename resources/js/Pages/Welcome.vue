@@ -1,0 +1,152 @@
+<template>
+  <!-- Hero Section - Full Screen -->
+  <div class="h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-emerald-50 flex flex-col">
+    <!-- Navigation -->
+    <nav class="container mx-auto px-6 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-xl">✨</span>
+          </div>
+          <span class="text-2xl font-bold text-slate-800">CleanBooking</span>
+        </div>
+        <div class="space-x-4">
+          <button class="text-slate-600 hover:text-blue-600 font-medium">Login</button>
+          <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            Sign Up
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Content - Centered -->
+    <div class="flex-1 flex items-center justify-center">
+      <div class="container mx-auto px-6">
+        <div class="text-center max-w-4xl mx-auto">
+          <h1 class="text-6xl font-bold text-slate-800 mb-6 animate-fade-in">
+            Your Home Deserves 
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-600">
+              Professional Care
+            </span>
+          </h1>
+          <p class="text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Book trusted cleaning professionals for your apartment. Sparkling clean results, every time. 
+            Schedule your service in just a few clicks.
+          </p>
+          
+          <!-- CTA Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <button class="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold hover:scale-105 transform transition-all duration-200 shadow-lg hover:shadow-xl">
+              Book Cleaning Now
+            </button>
+            <button class="px-8 py-4 border-2 border-emerald-500 text-emerald-600 rounded-xl font-semibold hover:bg-emerald-50 transition-all duration-200">
+              View Our Services
+            </button>
+          </div>
+
+          <!-- Trust Indicators -->
+          <div class="flex flex-wrap justify-center items-center gap-8 text-slate-500">
+            <div class="flex items-center space-x-2">
+              <span class="text-emerald-500">✓</span>
+              <span>Licensed & Insured</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-emerald-500">✓</span>
+              <span>Background Checked</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-emerald-500">✓</span>
+              <span>Same Day Service</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-emerald-500">✓</span>
+              <span>100% Satisfaction</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Features Section -->
+    <div class="container mx-auto px-6 py-16">
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Feature 1 -->
+        <div class="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+          <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+            <span class="text-3xl">🏠</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-4">Apartment Specialists</h3>
+          <p class="text-slate-600">
+            Our team specializes in apartment cleaning, knowing exactly what your space needs for a perfect clean.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+          <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mb-6">
+            <span class="text-3xl">📱</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-4">Easy Booking</h3>
+          <p class="text-slate-600">
+            Schedule your cleaning service in minutes. Choose your date, time, and specific cleaning needs.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow">
+          <div class="w-16 h-16 bg-cyan-100 rounded-2xl flex items-center justify-center mb-6">
+            <span class="text-3xl">⭐</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-4">Quality Guaranteed</h3>
+          <p class="text-slate-600">
+            Not satisfied? We'll come back and make it right. Your happiness is our top priority.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Booking Section -->
+    <div class="container mx-auto px-6 py-16">
+      <div class="bg-gradient-to-r from-blue-600 to-emerald-600 rounded-3xl p-12 text-center text-white">
+        <h2 class="text-4xl font-bold mb-4">Ready for a Spotless Home?</h2>
+        <p class="text-xl mb-8 opacity-90">Get your instant quote and book your cleaning service today</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
+          <input 
+            type="text" 
+            placeholder="Enter your zip code"
+            class="px-6 py-3 rounded-xl text-slate-800 flex-1 focus:outline-none focus:ring-4 focus:ring-white/30"
+          >
+          <button class="px-8 py-3 bg-white text-blue-600 rounded-xl font-semibold hover:bg-gray-100 transition-colors">
+            Get Quote
+          </button>
+        </div>
+      </div>
+    </div>
+</template>
+
+<script setup>
+import { Head } from '@inertiajs/vue3'
+</script>
+
+<style scoped>
+@keyframes fade-in {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 1s ease-out;
+}
+
+/* Custom glassmorphism effect */
+.backdrop-blur-sm {
+  backdrop-filter: blur(10px);
+}
+</style>
