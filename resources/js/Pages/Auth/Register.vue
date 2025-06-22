@@ -186,6 +186,7 @@ const submit = () => {
                                                 required
                                                 autocomplete="new-password"
                                                 placeholder="••••••••"
+                                                passwordrules="minlength: 8;"
                                             />
                                             <InputError class="mt-1" :message="form.errors.password" />
                                         </div>

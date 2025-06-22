@@ -28,7 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
+    <div class="h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
         <Head title="Log in" />
         
         <!-- Navigation -->
@@ -47,14 +47,14 @@ const submit = () => {
         </nav>
 
         <!-- Login Form Container -->
-        <div class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-            <div class="w-full max-w-md">
+        <div class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-y-auto">
+            <div class="w-full max-w-md py-4">
                 <!-- Card -->
-                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 sm:p-10 border border-white/20">
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 sm:p-8 border border-white/20">
                     <!-- Header -->
-                    <div class="text-center mb-8">
-                        <h2 class="text-3xl font-bold text-primary-500 mb-2">Welcome Back</h2>
-                        <p class="text-slate-600">Sign in to book your cleaning service</p>
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-primary-500 mb-2">Welcome Back</h2>
+                        <p class="text-slate-600 text-sm">Sign in to book your cleaning service</p>
                     </div>
 
                     <!-- Status Message -->
