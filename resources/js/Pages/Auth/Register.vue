@@ -105,7 +105,7 @@ const submit = () => {
                         >
                             <!-- Step 1: Personal Information -->
                             <div class="w-full flex-shrink-0 flex flex-col">
-                                <div class="space-y-3 sm:space-y-4 flex-1">
+                                <div class="space-y-3 sm:space-y-4 flex-1 px-1">
                                     <div class="text-center mb-3 sm:mb-4">
                                         <h3 class="text-base sm:text-lg font-semibold text-primary-500">Personal Information</h3>
                                         <p class="text-slate-600 text-sm">Tell us about yourself</p>
@@ -225,7 +225,7 @@ const submit = () => {
 
                             <!-- Step 2: Service Address -->
                             <div class="w-full flex-shrink-0 flex flex-col">
-                                <div class="space-y-3 sm:space-y-4 flex-1">
+                                <div class="space-y-3 sm:space-y-4 flex-1 px-1">
                                     <div class="text-center mb-3 sm:mb-4">
                                         <h3 class="text-base sm:text-lg font-semibold text-primary-500">Service Address</h3>
                                         <p class="text-slate-600 text-sm">Where should we clean?</p>
