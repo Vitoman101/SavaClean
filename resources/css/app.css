@@ -1,3 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Override daisyUI's default background and set light theme */
+html {
+    background-color: #ffffff !important; /* pure white fallback */
+}
+
+body {
+    background: linear-gradient(to bottom right, #ffffff, #f8fafc, #f0f9ff) !important;
+    color: #374151 !important; /* Ensure text is dark on light background */
+}

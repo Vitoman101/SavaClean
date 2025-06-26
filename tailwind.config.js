@@ -1,5 +1,6 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
+import daisyui from 'daisyui';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -56,5 +57,28 @@ export default {
         },
     },
 
-    plugins: [forms],
+    plugins: [forms, daisyui],
+
+    // DaisyUI config
+    daisyui: {
+        themes: [
+            {
+                savaclean: {
+                    "primary": "#004AAD",
+                    "secondary": "#5DCAE9", 
+                    "accent": "#0ea5e9",
+                    "neutral": "#3d4451",
+                    "base-100": "#ffffff",
+                    "info": "#3abff8",
+                    "success": "#36d399",
+                    "warning": "#fbbd23",
+                    "error": "#f87272",
+                },
+            },
+            "light",
+        ],
+        base: true,
+        styled: true,
+        utils: true,
+    },
 };

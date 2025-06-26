@@ -1,0 +1,617 @@
+<template>
+    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
+        <Head title="Book Your Cleaning Service" />
+        
+        <!-- Navigation -->
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <Link href="/dashboard" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
+                        <span class="text-white font-bold text-xl">✨</span>
+                    </div>
+                    <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+                </Link>
+            </div>
+        </nav>
+
+        <!-- Booking Form Container -->
+        <div class="flex-1 flex items-start sm:items-center justify-center px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
+            <div class="w-full max-w-3xl">
+                <!-- Card -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-5 m-1 sm:p-6 md:p-8 border border-white/20 overflow-hidden flex flex-col min-h-[500px] sm:min-h-[600px]">
+                    <!-- Header -->
+                    <div class="text-center mb-4 sm:mb-6">
+                        <h2 class="text-xl sm:text-2xl font-bold text-primary mb-1">Book Your Cleaning Service</h2>
+                        <p class="text-slate-600 text-sm">Fill in the details to schedule your appointment</p>
+                    </div>
+
+                    <!-- Progress Steps - DaisyUI Steps Component -->
+                    <ul class="steps steps-horizontal w-full mb-6">
+                        <li class="step" :class="{ 'step-primary': currentStep >= 1 }">
+                            <span class="hidden sm:inline">Location & Time</span>
+                            <span class="sm:hidden">Location</span>
+                        </li>
+                        <li class="step" :class="{ 'step-primary': currentStep >= 2 }">
+                            <span class="hidden sm:inline">Service Type</span>
+                            <span class="sm:hidden">Service</span>
+                        </li>
+                        <li class="step" :class="{ 'step-primary': currentStep >= 3 }">
+                            <span class="hidden sm:inline">Your Details</span>
+                            <span class="sm:hidden">Details</span>
+                        </li>
+                        <li class="step" :class="{ 'step-primary': currentStep >= 4 }">
+                            <span class="hidden sm:inline">Confirmation</span>
+                            <span class="sm:hidden">Confirm</span>
+                        </li>
+                    </ul>
+
+                    <!-- Wizard Container -->
+                    <div class="relative overflow-hidden flex-1 flex flex-col min-h-0">
+                        <div 
+                            class="flex h-full"
+                            :style="{ transform: `translateX(-${(currentStep - 1) * 100}%)` }"
+                        >
+                            <!-- Step 1: Location & Time -->
+                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                                <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
+                                    <div class="text-center mb-4">
+                                        <h3 class="text-lg font-semibold text-primary">Where and When?</h3>
+                                        <p class="text-sm text-slate-600">Tell us your location and preferred time</p>
+                                    </div>
+
+                                    <!-- Address Input -->
+                                    <div>
+                                        <label for="address" class="block text-primary-500 font-medium mb-1">Service Address</label>
+                                        <input 
+                                            id="address"
+                                            v-model="form.address" 
+                                            type="text" 
+                                            placeholder="123 Main Street, Apt 4B"
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            required
+                                        />
+                                    </div>
+
+                                    <!-- Date Picker -->
+                                    <div>
+                                        <label for="date" class="block text-primary-500 font-medium mb-1">Preferred Date</label>
+                                        <div class="relative">
+                                            <input 
+                                                id="date"
+                                                ref="dateInput"
+                                                v-model="form.date" 
+                                                type="date" 
+                                                class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all cursor-pointer"
+                                                :min="minDate"
+                                                required
+                                                @click="openDatePicker"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Time Picker -->
+                                    <div>
+                                        <label for="time" class="block text-primary-500 font-medium mb-1">Start Time</label>
+                                        <select 
+                                            id="time"
+                                            v-model="form.time" 
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                        >
+                                            <option disabled value="">Select time</option>
+                                            <option v-for="time in availableTimes" :key="time" :value="time">
+                                                {{ time }}
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Hours Selector -->
+                                    <div>
+                                        <label class="block text-primary-500 font-medium mb-1">Number of Hours</label>
+                                        <div class="flex gap-2">
+                                            <button 
+                                                v-for="hour in [2, 3, 4, 5]" 
+                                                :key="hour"
+                                                @click="form.hours = hour"
+                                                type="button"
+                                                class="flex-1 px-4 py-2 rounded-xl font-medium transition-all"
+                                                :class="form.hours === hour 
+                                                    ? 'bg-gradient-to-r from-primary-500 to-secondary-300 text-white' 
+                                                    : 'border-2 border-secondary-300 text-primary-500 hover:bg-secondary-50'"
+                                            >
+                                                {{ hour }}h
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Next Button -->
+                                <div class="flex justify-end mt-2 sm:mt-6 pb-2 px-1">
+                                    <button
+                                        @click="nextStep"
+                                        type="button"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                        :disabled="!isStep1Valid"
+                                    >
+                                        <span>Continue</span>
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Service Type -->
+                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                                <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
+                                    <div class="text-center mb-4">
+                                        <h3 class="text-lg font-semibold text-primary">Choose Your Service</h3>
+                                        <p class="text-sm text-slate-600">Select the type of cleaning you need</p>
+                                    </div>
+
+                                    <!-- Service Options -->
+                                    <div class="space-y-3 py-2">
+                                        <label 
+                                            v-for="service in services" 
+                                            :key="service.id"
+                                            class="card bg-base-100 shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+                                            :class="{ 'ring-2 ring-primary': form.serviceType === service.id }"
+                                        >
+                                            <div class="card-body p-4">
+                                                <div class="flex items-start">
+                                                    <input 
+                                                        type="radio" 
+                                                        v-model="form.serviceType" 
+                                                        :value="service.id"
+                                                        class="radio radio-primary mt-1"
+                                                    />
+                                                    <div class="ml-4 flex-1">
+                                                        <h4 class="font-semibold text-lg">{{ service.name }}</h4>
+                                                        <p class="text-sm text-slate-600 mt-1">{{ service.description }}</p>
+                                                        <p class="text-primary font-semibold mt-2">+${{ service.price }}/hour</p>
+                                                    </div>
+                                                    <div class="text-3xl ml-4">{{ service.icon }}</div>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Navigation Buttons -->
+                                <div class="flex justify-between gap-2 mt-2 sm:mt-6 pb-2 px-1">
+                                    <button
+                                        type="button"
+                                        @click="prevStep"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 border-2 border-slate-300 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors duration-200 flex items-center space-x-1 sm:space-x-2 min-w-[90px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                    >
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                        </svg>
+                                        <span>Back</span>
+                                    </button>
+
+                                    <button
+                                        @click="nextStep"
+                                        type="button"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1 sm:space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                        :disabled="!form.serviceType"
+                                    >
+                                        <span>Continue</span>
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Customer Details -->
+                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                                <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
+                                    <div class="text-center mb-4">
+                                        <h3 class="text-lg font-semibold text-primary">Your Information</h3>
+                                        <p class="text-sm text-slate-600">We need your contact details</p>
+                                    </div>
+
+                                    <!-- Name Input -->
+                                    <div>
+                                        <label for="name" class="block text-primary-500 font-medium mb-1">Full Name</label>
+                                        <input 
+                                            id="name"
+                                            v-model="form.name" 
+                                            type="text" 
+                                            placeholder="John Doe"
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            required
+                                        />
+                                    </div>
+
+                                    <!-- Phone Input -->
+                                    <div>
+                                        <label for="phone" class="block text-primary-500 font-medium mb-1">Phone Number</label>
+                                        <input 
+                                            id="phone"
+                                            v-model="form.phone" 
+                                            type="tel" 
+                                            placeholder="+1 (555) 123-4567"
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            required
+                                        />
+                                    </div>
+
+                                    <!-- Email Input -->
+                                    <div>
+                                        <label for="email" class="block text-primary-500 font-medium mb-1">Email Address</label>
+                                        <input 
+                                            id="email"
+                                            v-model="form.email" 
+                                            type="email" 
+                                            placeholder="john@example.com"
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            required
+                                        />
+                                    </div>
+
+                                    <!-- Special Instructions -->
+                                    <div>
+                                        <label for="instructions" class="block text-primary-500 font-medium mb-1">Special Instructions (Optional)</label>
+                                        <textarea 
+                                            id="instructions"
+                                            v-model="form.instructions" 
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all h-24"
+                                            placeholder="Any specific requests or access instructions..."
+                                        ></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Navigation Buttons -->
+                                <div class="flex justify-between gap-2 mt-2 sm:mt-6 pb-2 px-1">
+                                    <button
+                                        type="button"
+                                        @click="prevStep"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 border-2 border-slate-300 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors duration-200 flex items-center space-x-1 sm:space-x-2 min-w-[90px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                    >
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                        </svg>
+                                        <span>Back</span>
+                                    </button>
+
+                                    <button
+                                        @click="nextStep"
+                                        type="button"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1 sm:space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                        :disabled="!isStep3Valid"
+                                    >
+                                        <span>Review Booking</span>
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Confirmation -->
+                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                                <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
+                                    <div class="text-center mb-4">
+                                        <h3 class="text-lg font-semibold text-primary">Booking Summary</h3>
+                                        <p class="text-sm text-slate-600">Review and confirm your booking</p>
+                                    </div>
+
+                                    <!-- Booking Summary Card -->
+                                    <div class="card bg-base-100 shadow-lg">
+                                        <div class="card-body">
+                                            <div class="space-y-3">
+                                                <!-- Service Details -->
+                                                <div class="flex justify-between items-start">
+                                                    <div>
+                                                        <p class="font-semibold">{{ currentStep >= 4 ? selectedService?.name : 'Service Selection' }}</p>
+                                                        <p class="text-sm text-slate-600">{{ currentStep >= 4 ? form.hours + ' hours' : 'Duration' }}</p>
+                                                    </div>
+                                                    <p class="font-semibold">${{ currentStep >= 4 ? selectedService?.price * form.hours : '---' }}</p>
+                                                </div>
+
+                                                <!-- Date & Time -->
+                                                <div>
+                                                    <p class="text-sm text-slate-600">Date & Time</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? formatDate(form.date) + ' at ' + form.time : 'To be selected' }}</p>
+                                                </div>
+
+                                                <!-- Address -->
+                                                <div>
+                                                    <p class="text-sm text-slate-600">Service Address</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? form.address : 'To be provided' }}</p>
+                                                </div>
+
+                                                <!-- Contact Info -->
+                                                <div>
+                                                    <p class="text-sm text-slate-600">Contact Information</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? form.name : 'Your details' }}</p>
+                                                    <p class="text-sm">{{ currentStep >= 4 ? form.phone + ' • ' + form.email : 'Contact information' }}</p>
+                                                </div>
+
+                                                <!-- Special Instructions -->
+                                                <div v-if="currentStep >= 4 && form.instructions">
+                                                    <p class="text-sm text-slate-600">Special Instructions</p>
+                                                    <p class="text-sm">{{ form.instructions }}</p>
+                                                </div>
+
+                                                <!-- Total Price -->
+                                                <div class="flex justify-between items-center text-lg">
+                                                    <p class="font-bold">Total Amount</p>
+                                                    <p class="font-bold text-primary">${{ currentStep >= 4 ? totalPrice : '---' }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Terms Checkbox -->
+                                    <div class="form-control">
+                                        <label class="label cursor-pointer justify-start gap-3">
+                                            <Checkbox 
+                                                id="terms"
+                                                v-model:checked="form.termsAccepted" 
+                                                class="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-0 focus:ring-offset-0"
+                                            />
+                                            <span class="label-text">I agree to the terms of service and cancellation policy</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Navigation Buttons -->
+                                <div class="flex justify-between gap-2 mt-2 sm:mt-6 pb-2 px-1">
+                                    <button
+                                        type="button"
+                                        @click="prevStep"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 border-2 border-slate-300 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition-colors duration-200 flex items-center space-x-1 sm:space-x-2 min-w-[90px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                    >
+                                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                        </svg>
+                                        <span>Back</span>
+                                    </button>
+
+                                    <button
+                                        @click="submitBooking"
+                                        type="button"
+                                        class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
+                                        :disabled="!form.termsAccepted || form.processing"
+                                    >
+                                        <span v-if="!form.processing" class="flex items-center justify-center">Confirm Booking</span>
+                                        <span v-else class="flex items-center justify-center">
+                                            <svg class="animate-spin -ml-1 mr-3 h-3 w-3 sm:h-4 sm:w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Processing...
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { Head, Link, useForm } from '@inertiajs/vue3'
+import { ref, computed } from 'vue'
+import Checkbox from '@/Components/Checkbox.vue'
+
+// Navigation state
+const currentStep = ref(1)
+const totalSteps = 4
+
+
+// Service options
+const services = ref([
+    {
+        id: 'basic',
+        name: 'Basic Cleaning',
+        description: 'Regular maintenance cleaning for your home',
+        price: 30,
+        icon: '🧹'
+    },
+    {
+        id: 'deep',
+        name: 'Deep Cleaning',
+        description: 'Thorough cleaning of all areas including hard-to-reach spots',
+        price: 45,
+        icon: '✨'
+    },
+    {
+        id: 'moveinout',
+        name: 'Move-in/Move-out',
+        description: 'Complete cleaning for moving in or out of a property',
+        price: 50,
+        icon: '📦'
+    }
+])
+
+// Available time slots
+const availableTimes = ref([
+    '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM',
+    '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM',
+    '4:00 PM', '5:00 PM'
+])
+
+// Form data
+const form = useForm({
+    // Step 1
+    address: '',
+    date: '',
+    time: '',
+    hours: 3,
+    
+    // Step 2
+    serviceType: '',
+    
+    // Step 3
+    name: '',
+    phone: '',
+    email: '',
+    instructions: '',
+    
+    // Step 4
+    termsAccepted: false
+})
+
+// Computed properties
+const minDate = computed(() => {
+    const today = new Date()
+    return today.toISOString().split('T')[0]
+})
+
+const selectedService = computed(() => {
+    return services.value.find(s => s.id === form.serviceType)
+})
+
+const totalPrice = computed(() => {
+    if (!selectedService.value) return 0
+    return selectedService.value.price * form.hours
+})
+
+// Validation
+const isStep1Valid = computed(() => {
+    return form.address && form.date && form.time && form.hours
+})
+
+const isStep3Valid = computed(() => {
+    return form.name && form.phone && form.email
+})
+
+// Navigation methods
+const nextStep = () => {
+    if (currentStep.value < totalSteps) {
+        currentStep.value++
+    }
+}
+
+const prevStep = () => {
+    if (currentStep.value > 1) {
+        currentStep.value--
+    }
+}
+
+// Date formatting
+const formatDate = (date) => {
+    if (!date) return ''
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
+    return new Date(date).toLocaleDateString(undefined, options)
+}
+
+// Submit booking
+const submitBooking = () => {
+    form.post(route('booking.store'), {
+        onSuccess: () => {
+            // Redirect to confirmation page or dashboard
+        }
+    })
+}
+
+// Date picker helper
+const dateInput = ref(null)
+const openDatePicker = () => {
+    if (dateInput.value) {
+        dateInput.value.showPicker()
+    }
+}
+</script>
+
+<style scoped>
+/* Custom glassmorphism effect */
+.backdrop-blur-sm {
+    backdrop-filter: blur(10px);
+}
+
+/* Smooth step transitions */
+[style*="transform"] {
+    transition: transform 0.3s ease-out;
+}
+
+/* Ensure proper mobile layout */
+@media (max-height: 700px) {
+    .min-h-\[500px\] {
+        min-height: 400px;
+    }
+}
+
+/* DaisyUI customizations */
+.input:focus,
+.select:focus,
+.textarea:focus {
+    box-shadow: 0 0 0 2px hsl(var(--s) / 0.2);
+}
+
+/* Force light theme for all daisyUI components */
+.input,
+.select,
+.textarea,
+.btn-outline {
+    background-color: white !important;
+    color: #1f2937 !important;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+    color: #9ca3af !important;
+}
+
+.card {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.label-text {
+    color: #004AAD !important;
+}
+
+/* Make steps use our primary blue color */
+.step.step-primary::before {
+    background-color: #004AAD !important;
+    border-color: #004AAD !important;
+}
+
+.step.step-primary::after {
+    background-color: #004AAD !important;
+}
+
+.step.step-primary {
+    color: #004AAD !important;
+}
+
+/* Remove border from step icons */
+.steps .step > .step-icon,
+.steps .step:not(:has(.step-icon)):after {
+    border: none !important;
+}
+
+/* Fix radio button colors to use our theme */
+.radio.radio-primary {
+    --input-color: #004AAD !important;
+    border-color: #004AAD !important;
+    --chkbg: #004AAD !important;
+    --bc: #004AAD !important;
+}
+
+.radio.radio-primary:checked {
+    background-color: white;
+    border-color: #004AAD !important;
+    background-image: none !important;
+}
+
+.radio.radio-primary:checked::after {
+    background-color: #004AAD !important;
+}
+
+.radio.radio-primary:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* Fix selected service card ring color */
+.ring-primary {
+    --tw-ring-color: #004AAD !important;
+}
+</style>

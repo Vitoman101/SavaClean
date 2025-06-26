@@ -7,9 +7,10 @@ use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome'));
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', fn () => Inertia::render('Dashboard'));
+
+Route::get('/booking', fn () => Inertia::render('BookingWizard'));
+Route::post('/booking', fn () => back()->with('success', 'Booking submitted successfully!'))->name('booking.store');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
