@@ -11,3 +11,15 @@ body {
     background: linear-gradient(to bottom right, #ffffff, #f8fafc, #f0f9ff) !important;
     color: #374151 !important; /* Ensure text is dark on light background */
 }
+
+/* Force btn-primary to use our blue theme color */
+.btn-primary {
+    background-color: #004AAD !important;
+    border-color: #004AAD !important;
+    color: white !important;
+}
+
+.btn-primary:hover {
+    background-color: #003a8c !important;
+    border-color: #003a8c !important;
+}
