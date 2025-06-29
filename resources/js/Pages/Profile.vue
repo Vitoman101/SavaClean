@@ -23,8 +23,8 @@
                         <div class="card-body items-center text-center">
                             
                             <!-- User Info -->
-                            <h2 class="card-title text-2xl">{{ user.first_name }} {{ user.last_name }}</h2>
-                            <p class="text-slate-600">{{ user.email }}</p>
+                            <h2 class="card-title text-2xl">{{ props.user.first_name }} {{ props.user.last_name }}</h2>
+                            <p class="text-slate-600">{{ props.user.email }}</p>
                             
                             <div class="divider"></div>
                             
@@ -32,7 +32,7 @@
                             <div class="w-full space-y-3">
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-600">Member Since</span>
-                                    <span class="font-medium">{{ formatDate(user.created_at) }}</span>
+                                    <span class="font-medium">{{ formatDate(props.user.created_at) }}</span>
                                 </div>
                                 <div class="flex justify-between items-center">
                                     <span class="text-slate-600">Total Bookings</span>
@@ -182,6 +182,9 @@
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
                                             :class="{ 'border-red-300': passwordForm.errors.current_password }"
                                         />
+                                        <span v-if="passwordForm.errors.current_password" class="text-error text-sm mt-1">
+                                            {{ passwordForm.errors.current_password }}
+                                        </span>
                                     </div>
                                     
                                     <div>
@@ -194,6 +197,10 @@
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
                                             :class="{ 'border-red-300': passwordForm.errors.password }"
                                         />
+                                        <span v-if="passwordForm.errors.password" class="text-error text-sm mt-1">
+                                            {{ passwordForm.errors.password }}
+                                        </span>
+                                        <p class="text-sm text-slate-500 mt-1">Password must be at least 8 characters long</p>
                                     </div>
                                     
                                     <div>
@@ -204,13 +211,17 @@
                                             type="password" 
                                             v-model="passwordForm.password_confirmation"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            :class="{ 'border-red-300': passwordForm.errors.password_confirmation }"
                                         />
+                                        <span v-if="passwordForm.errors.password_confirmation" class="text-error text-sm mt-1">
+                                            {{ passwordForm.errors.password_confirmation }}
+                                        </span>
                                     </div>
                                 </div>
                                 
                                 <div class="flex justify-between items-center mt-6">
                                     <p class="text-sm text-slate-600">
-                                        Password last changed: <span class="font-medium">Never</span>
+                                        Password last changed: <span class="font-medium">{{ formatPasswordDate(props.user.password_updated_at) }}</span>
                                     </p>
                                     <button 
                                         type="submit" 
@@ -272,6 +283,13 @@
 import { Head, useForm, router } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
 
+// Props
+const props = defineProps({
+    user: Object,
+    mustVerifyEmail: Boolean,
+    status: String
+})
+
 // Navigation state
 const currentTab = ref('profile')
 
@@ -280,27 +298,15 @@ const showAlert = ref(false)
 const alertMessage = ref('')
 const alertType = ref('success')
 
-// Mock user data (in real app, this would come from props)
-const user = ref({
-    first_name: 'John',
-    last_name: 'Doe',
-    email: 'john.doe@example.com',
-    phone: '+1 (555) 123-4567',
-    address: '123 Main Street',
-    city: 'New York',
-    zip_code: '10001',
-    created_at: '2024-01-15'
-})
-
 // Forms
 const profileForm = useForm({
-    first_name: user.value.first_name,
-    last_name: user.value.last_name,
-    email: user.value.email,
-    phone: user.value.phone,
-    address: user.value.address,
-    city: user.value.city,
-    zip_code: user.value.zip_code
+    first_name: props.user.first_name || '',
+    last_name: props.user.last_name || '',
+    email: props.user.email || '',
+    phone: props.user.phone || '',
+    address: props.user.address || '',
+    city: props.user.city || '',
+    zip_code: props.user.zip_code || ''
 })
 
 const passwordForm = useForm({
@@ -309,14 +315,18 @@ const passwordForm = useForm({
     password_confirmation: ''
 })
 
-// Computed
-const userInitials = computed(() => {
-    return `${user.value.first_name[0]}${user.value.last_name[0]}`.toUpperCase()
-})
-
 // Methods
 const formatDate = (date) => {
     if (!date) return ''
+    return new Date(date).toLocaleDateString(undefined, { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    })
+}
+
+const formatPasswordDate = (date) => {
+    if (!date) return 'Never'
     return new Date(date).toLocaleDateString(undefined, { 
         year: 'numeric', 
         month: 'long', 
@@ -338,7 +348,8 @@ const showAlertMessage = (message, type = 'success') => {
 }
 
 const updateProfile = () => {
-    profileForm.put(route('profile.update'), {
+    profileForm.patch(route('profile.update'), {
+        preserveScroll: true,
         onSuccess: () => {
             showAlertMessage('Profile updated successfully!')
         },
@@ -350,6 +361,7 @@ const updateProfile = () => {
 
 const updatePassword = () => {
     passwordForm.put(route('password.update'), {
+        preserveScroll: true,
         onSuccess: () => {
             passwordForm.reset()
             showAlertMessage('Password updated successfully!')
