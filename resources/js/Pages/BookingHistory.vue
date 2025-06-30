@@ -207,26 +207,26 @@
                     </div>
 
                     <!-- Customer Information (if available) -->
-                    <div v-if="selectedBooking.customer" class="space-y-2">
+                    <div class="space-y-2">
                         <p class="text-sm text-slate-600">Customer Information</p>
                         <div class="bg-base-200/50 rounded-lg p-4 space-y-2">
                             <div class="flex items-center space-x-2">
                                 <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
-                                <span>{{ selectedBooking.customer?.name || 'Customer Name' }}</span>
+                                <span>{{ selectedBooking.name }}</span>
                             </div>
                             <div class="flex items-center space-x-2">
                                 <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
                                 </svg>
-                                <span>{{ selectedBooking.customer?.phone || '+1 (555) 123-4567' }}</span>
+                                <span>{{ selectedBooking.phone }}</span>
                             </div>
                             <div class="flex items-center space-x-2">
                                 <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                                 </svg>
-                                <span>{{ selectedBooking.customer?.email || 'customer@example.com' }}</span>
+                                <span>{{ selectedBooking.email }}</span>
                             </div>
                         </div>
                     </div>
@@ -295,6 +295,14 @@
 import { Head, Link } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
 
+// Props from backend
+const props = defineProps({
+    bookings: {
+        type: Array,
+        default: () => []
+    }
+})
+
 // Navigation state
 const currentTab = ref('bookings')
 
@@ -305,92 +313,8 @@ const itemsPerPage = ref(5)
 // Selected booking for modal
 const selectedBooking = ref(null)
 
-// Mock booking data (in real app, this would come from props or API)
-const allBookings = ref([
-    {
-        id: 'BK001',
-        service: {
-            name: 'Basic Cleaning',
-            icon: '🧹'
-        },
-        date: '2024-12-28',
-        time: '10:00 AM',
-        hours: 3,
-        address: '123 Main Street, Apt 4B',
-        status: 'Scheduled',
-        total: 90
-    },
-    {
-        id: 'BK002',
-        service: {
-            name: 'Deep Cleaning',
-            icon: '✨'
-        },
-        date: '2024-12-20',
-        time: '2:00 PM',
-        hours: 4,
-        address: '456 Oak Avenue',
-        status: 'Completed',
-        total: 180
-    },
-    {
-        id: 'BK003',
-        service: {
-            name: 'Move-in/Move-out',
-            icon: '📦'
-        },
-        date: '2024-12-15',
-        time: '9:00 AM',
-        hours: 5,
-        address: '789 Pine Street',
-        status: 'Completed',
-        total: 250
-    },
-    {
-        id: 'BK004',
-        service: {
-            name: 'Basic Cleaning',
-            icon: '🧹'
-        },
-        date: '2025-01-05',
-        time: '11:00 AM',
-        hours: 2,
-        address: '321 Elm Drive',
-        status: 'Scheduled',
-        total: 60
-    },
-    // Add more mock data for pagination demo
-    {
-        id: 'BK005',
-        service: { name: 'Deep Cleaning', icon: '✨' },
-        date: '2024-12-10',
-        time: '3:00 PM',
-        hours: 4,
-        address: '555 Maple Lane',
-        status: 'Completed',
-        total: 180
-    },
-    {
-        id: 'BK006',
-        service: { name: 'Basic Cleaning', icon: '🧹' },
-        date: '2024-12-05',
-        time: '9:00 AM',
-        hours: 2,
-        address: '777 Cedar Court',
-        status: 'Completed',
-        total: 60
-    },
-    {
-        id: 'BK007',
-        service: { name: 'Move-in/Move-out', icon: '📦' },
-        date: '2024-11-30',
-        time: '10:00 AM',
-        hours: 6,
-        address: '999 Birch Boulevard',
-        status: 'Completed',
-        total: 300
-    }
-])
+// Use real booking data from backend
+const allBookings = computed(() => props.bookings || [])
 
 // Pagination computed properties
 const totalBookings = computed(() => allBookings.value.length)

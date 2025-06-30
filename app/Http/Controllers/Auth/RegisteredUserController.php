@@ -31,20 +31,38 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'phone' => 'required|string|max:20',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'address' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'zip_code' => 'required|string|max:10',
+            'terms_accepted' => 'required|accepted',
         ]);
 
         $user = User::create([
-            'name' => $request->name,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
             'email' => $request->email,
+            'role' => 'client', // New users are clients by default
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
+            'address' => $request->address,
+            'city' => $request->city,
+            'zip_code' => $request->zip_code,
+            'password_updated_at' => now(),
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
+
+        // Redirect based on user role (though new users are always clients)
+        if ($user->isAdmin()) {
+            return redirect('/admin');
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

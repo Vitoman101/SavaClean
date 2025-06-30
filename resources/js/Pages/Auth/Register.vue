@@ -4,7 +4,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, reactive } from 'vue';
 
 const currentStep = ref(1);
 const totalSteps = 2;
@@ -22,6 +22,84 @@ const form = useForm({
     terms_accepted: false,
 });
 
+const step1Errors = reactive({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    password: '',
+    password_confirmation: '',
+});
+
+const validateStep1 = () => {
+    // Clear previous errors
+    Object.keys(step1Errors).forEach(key => step1Errors[key] = '');
+    
+    let hasErrors = false;
+    
+    // First name validation
+    if (!form.first_name.trim()) {
+        step1Errors.first_name = 'First name is required';
+        hasErrors = true;
+    } else if (form.first_name.length > 255) {
+        step1Errors.first_name = 'First name must not exceed 255 characters';
+        hasErrors = true;
+    }
+    
+    // Last name validation
+    if (!form.last_name.trim()) {
+        step1Errors.last_name = 'Last name is required';
+        hasErrors = true;
+    } else if (form.last_name.length > 255) {
+        step1Errors.last_name = 'Last name must not exceed 255 characters';
+        hasErrors = true;
+    }
+    
+    // Email validation
+    if (!form.email.trim()) {
+        step1Errors.email = 'Email is required';
+        hasErrors = true;
+    } else {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(form.email)) {
+            step1Errors.email = 'Please enter a valid email address';
+            hasErrors = true;
+        } else if (form.email.length > 255) {
+            step1Errors.email = 'Email must not exceed 255 characters';
+            hasErrors = true;
+        }
+    }
+    
+    // Phone validation
+    if (!form.phone.trim()) {
+        step1Errors.phone = 'Phone number is required';
+        hasErrors = true;
+    } else if (form.phone.length > 20) {
+        step1Errors.phone = 'Phone number must not exceed 20 characters';
+        hasErrors = true;
+    }
+    
+    // Password validation
+    if (!form.password) {
+        step1Errors.password = 'Password is required';
+        hasErrors = true;
+    } else if (form.password.length < 8) {
+        step1Errors.password = 'Password must be at least 8 characters long';
+        hasErrors = true;
+    }
+    
+    // Password confirmation validation
+    if (!form.password_confirmation) {
+        step1Errors.password_confirmation = 'Password confirmation is required';
+        hasErrors = true;
+    } else if (form.password !== form.password_confirmation) {
+        step1Errors.password_confirmation = 'Passwords do not match';
+        hasErrors = true;
+    }
+    
+    return !hasErrors;
+};
+
 const isStep1Valid = computed(() => {
     return form.first_name && 
            form.last_name && 
@@ -32,8 +110,10 @@ const isStep1Valid = computed(() => {
 });
 
 const nextStep = () => {
-    if (currentStep.value < totalSteps && isStep1Valid.value) {
-        currentStep.value++;
+    if (currentStep.value < totalSteps) {
+        if (validateStep1()) {
+            currentStep.value++;
+        }
     }
 };
 
@@ -125,7 +205,7 @@ const submit = () => {
                                                 autocomplete="given-name"
                                                 placeholder="John"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.first_name" />
+                                            <InputError class="mt-1" :message="step1Errors.first_name || form.errors.first_name" />
                                         </div>
 
                                         <div>
@@ -139,7 +219,7 @@ const submit = () => {
                                                 autocomplete="family-name"
                                                 placeholder="Doe"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.last_name" />
+                                            <InputError class="mt-1" :message="step1Errors.last_name || form.errors.last_name" />
                                         </div>
                                     </div>
 
@@ -156,7 +236,7 @@ const submit = () => {
                                                 autocomplete="email"
                                                 placeholder="john@example.com"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.email" />
+                                            <InputError class="mt-1" :message="step1Errors.email || form.errors.email" />
                                         </div>
 
                                         <div>
@@ -170,7 +250,7 @@ const submit = () => {
                                                 autocomplete="tel"
                                                 placeholder="+1 (555) 123-4567"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.phone" />
+                                            <InputError class="mt-1" :message="step1Errors.phone || form.errors.phone" />
                                         </div>
                                     </div>
 
@@ -187,7 +267,8 @@ const submit = () => {
                                                 autocomplete="new-password"
                                                 placeholder="••••••••"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.password" />
+                                            <InputError class="mt-1" :message="step1Errors.password || form.errors.password" />
+                                            <p class="text-sm text-slate-500 mt-1">Password must be at least 8 characters long</p>
                                         </div>
 
                                         <div>
@@ -201,7 +282,7 @@ const submit = () => {
                                                 autocomplete="new-password"
                                                 placeholder="••••••••"
                                             />
-                                            <InputError class="mt-1" :message="form.errors.password_confirmation" />
+                                            <InputError class="mt-1" :message="step1Errors.password_confirmation || form.errors.password_confirmation" />
                                         </div>
                                     </div>
 
