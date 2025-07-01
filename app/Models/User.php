@@ -3,12 +3,14 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
@@ -29,6 +31,7 @@ class User extends Authenticatable
         'zip_code',
         'password',
         'password_updated_at',
+        'email_verified_at',
     ];
 
     /**
@@ -41,6 +44,12 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /**
+     * The attributes that should be appended.
+     *
+     * @var array<string>
+     */
+    protected $appends = ['name'];
 
     /**
      * Get the attributes that should be cast.
@@ -91,6 +100,22 @@ class User extends Authenticatable
     public function hasRole(string $role): bool
     {
         return $this->role === $role;
+    }
+
+    /**
+     * Determine if the user can access the Filament panel.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin();
+    }
+
+    /**
+     * Get the user's name attribute (required by Filament).
+     */
+    public function getNameAttribute(): string
+    {
+        return $this->first_name . ' ' . $this->last_name;
     }
 
 }
