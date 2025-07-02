@@ -26,12 +26,14 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'role',
         'phone',
+        'telegram_phone',
         'address',
         'city',
         'zip_code',
         'password',
         'password_updated_at',
         'email_verified_at',
+        'last_assigned_at',
     ];
 
     /**
@@ -62,6 +64,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'password_updated_at' => 'datetime',
+            'last_assigned_at' => 'datetime',
         ];
     }
 
@@ -73,6 +76,16 @@ class User extends Authenticatable implements FilamentUser
     public function cleanerAvailabilities(): HasMany
     {
         return $this->hasMany(CleanerAvailability::class);
+    }
+
+    public function bookingAssignments(): HasMany
+    {
+        return $this->hasMany(BookingAssignment::class, 'cleaner_id');
+    }
+
+    public function assignedBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'cleaner_id');
     }
 
     /**

@@ -4,12 +4,17 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\BookingResource\Pages;
 use App\Models\Booking;
+use App\Models\BookingAssignment;
+use App\Models\User;
+use App\Services\TelegramNotificationService;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Notifications\Notification;
 
 class BookingResource extends Resource
 {
@@ -105,10 +110,32 @@ class BookingResource extends Resource
                             ->numeric()
                             ->prefix('$')
                             ->required(),
+                        Forms\Components\Select::make('cleaner_id')
+                            ->label('Assigned Cleaner')
+                            ->relationship('cleaner', 'first_name')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->first_name . ' ' . $record->last_name)
+                            ->searchable(['first_name', 'last_name'])
+                            ->preload()
+                            ->reactive()
+                            ->options(function ($record) {
+                                if (!$record || !$record->exists) {
+                                    return \App\Models\User::where('role', 'cleaner')
+                                        ->get()
+                                        ->mapWithKeys(fn ($cleaner) => [$cleaner->id => $cleaner->name]);
+                                }
+                                return static::getCleanerOptionsWithAvailability($record);
+                            })
+                            ->afterStateUpdated(function ($state, $old, Forms\Set $set, $record) {
+                                if ($state && $state !== $old && $record && $record->exists) {
+                                    static::handleManualCleanerAssignment($record, $state);
+                                }
+                            }),
                         Forms\Components\Select::make('status')
                             ->required()
                             ->options([
                                 'pending' => 'Pending',
+                                'pending_assignment' => 'Finding Cleaner',
+                                'assigned' => 'Cleaner Assigned',
                                 'confirmed' => 'Confirmed',
                                 'in_progress' => 'In Progress',
                                 'completed' => 'Completed',
@@ -157,6 +184,12 @@ class BookingResource extends Resource
                     ->sortable(),
                     
                 Tables\Columns\TextColumn::make('time'),
+                
+                Tables\Columns\TextColumn::make('cleaner.name')
+                    ->label('Cleaner')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('Not assigned'),
                     
                 Tables\Columns\TextColumn::make('total_price')
                     ->money('USD')
@@ -166,7 +199,9 @@ class BookingResource extends Resource
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'warning',
-                        'confirmed' => 'info',
+                        'pending_assignment' => 'gray',
+                        'assigned' => 'info',
+                        'confirmed' => 'success',
                         'in_progress' => 'primary',
                         'completed' => 'success',
                         'cancelled' => 'danger',
@@ -182,6 +217,8 @@ class BookingResource extends Resource
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending',
+                        'pending_assignment' => 'Finding Cleaner',
+                        'assigned' => 'Cleaner Assigned',
                         'confirmed' => 'Confirmed',
                         'in_progress' => 'In Progress',
                         'completed' => 'Completed',
@@ -195,6 +232,21 @@ class BookingResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('assign_cleaner')
+                    ->label('Assign Cleaner')
+                    ->icon('heroicon-o-user-plus')
+                    ->visible(fn ($record) => in_array($record->status, ['pending', 'pending_assignment']))
+                    ->form(function ($record) {
+                        return [
+                            Forms\Components\Select::make('cleaner_id')
+                                ->label('Select Cleaner')
+                                ->options(static::getCleanerOptionsWithAvailability($record))
+                                ->required()
+                        ];
+                    })
+                    ->action(function ($record, array $data) {
+                        static::handleManualCleanerAssignment($record, $data['cleaner_id']);
+                    }),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
@@ -219,5 +271,170 @@ class BookingResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::where('status', 'pending')->count();
+    }
+
+    /**
+     * Handle manual cleaner assignment through Filament
+     */
+    protected static function handleManualCleanerAssignment(Booking $booking, int $cleanerId): void
+    {
+        try {
+            // Check if this cleaner already rejected this booking
+            if ($booking->hasCleanerRejected($cleanerId)) {
+                Notification::make()
+                    ->title('Assignment Not Allowed')
+                    ->body('This cleaner has already rejected this booking. They will still receive the notification, but consider choosing a different cleaner.')
+                    ->warning()
+                    ->send();
+            }
+
+            // Cancel any existing pending assignments
+            BookingAssignment::where('booking_id', $booking->id)
+                ->where('status', 'pending')
+                ->update(['status' => 'cancelled']);
+
+            // Create new assignment
+            $assignment = BookingAssignment::create([
+                'booking_id' => $booking->id,
+                'cleaner_id' => $cleanerId,
+                'status' => 'pending',
+                'assigned_at' => now(),
+            ]);
+
+            // Update booking status
+            $booking->update([
+                'status' => 'assigned',
+                'assignment_attempts' => $booking->assignment_attempts + 1,
+            ]);
+
+            // Send Telegram notification
+            try {
+                $telegramService = new TelegramNotificationService();
+                $telegramService->sendAssignmentNotification($assignment);
+                
+                Notification::make()
+                    ->title('Cleaner Assigned Successfully')
+                    ->body('Notification sent to cleaner via Telegram')
+                    ->success()
+                    ->send();
+            } catch (\Exception $e) {
+                Notification::make()
+                    ->title('Assignment Created')
+                    ->body('But failed to send Telegram notification: ' . $e->getMessage())
+                    ->warning()
+                    ->send();
+            }
+
+        } catch (\Exception $e) {
+            Notification::make()
+                ->title('Assignment Failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        }
+    }
+
+    /**
+     * Get cleaner options with availability indicators
+     */
+    protected static function getCleanerOptionsWithAvailability(Booking $booking): array
+    {
+        $bookingDate = $booking->date instanceof Carbon ? $booking->date : Carbon::parse($booking->date);
+        $bookingTime = Carbon::parse($booking->time);
+        $dayOfWeek = strtolower($bookingDate->format('l'));
+
+        $allCleaners = User::where('role', 'cleaner')->get();
+        $options = [];
+
+        foreach ($allCleaners as $cleaner) {
+            $status = static::getCleanerAvailabilityStatus($cleaner, $booking, $bookingDate, $bookingTime, $dayOfWeek);
+            $label = static::formatCleanerLabel($cleaner, $status);
+            // Use cleaner ID as key to ensure each cleaner appears only once
+            $options[$cleaner->id] = $label;
+        }
+
+        // Sort so available cleaners appear first
+        uasort($options, function ($a, $b) {
+            $aAvailable = str_starts_with($a, '✅');
+            $bAvailable = str_starts_with($b, '✅');
+            
+            if ($aAvailable && !$bAvailable) return -1;
+            if (!$aAvailable && $bAvailable) return 1;
+            return 0;
+        });
+
+        return $options;
+    }
+
+    /**
+     * Get cleaner availability status
+     */
+    protected static function getCleanerAvailabilityStatus(User $cleaner, Booking $booking, Carbon $bookingDate, Carbon $bookingTime, string $dayOfWeek): string
+    {
+        // Priority 1: Check if cleaner already rejected this booking (highest priority)
+        if ($booking->hasCleanerRejected($cleaner->id)) {
+            return 'rejected';
+        }
+
+        // Priority 2: Check if cleaner has availability set for this day
+        $availability = $cleaner->cleanerAvailabilities()
+            ->where('day_of_week', $dayOfWeek)
+            ->where('is_available', true)
+            ->first();
+
+        if (!$availability) {
+            return 'no_availability';
+        }
+
+        // Priority 3: Check if booking time fits within availability
+        $bookingEndTime = $bookingTime->copy()->addHours($booking->hours ?? 2);
+        $availableFrom = Carbon::parse($availability->from_time);
+        $availableTo = Carbon::parse($availability->to_time);
+
+        if ($bookingTime->lt($availableFrom) || $bookingEndTime->gt($availableTo)) {
+            return 'time_conflict';
+        }
+
+        // Priority 4: Check for conflicting bookings with 1-hour buffer
+        $conflictingBooking = $cleaner->assignedBookings()
+            ->where('date', $bookingDate->format('Y-m-d'))
+            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', 'completed')
+            ->where('id', '!=', $booking->id) // Exclude current booking
+            ->where(function ($query) use ($bookingTime, $bookingEndTime) {
+                $query->where(function ($q) use ($bookingTime, $bookingEndTime) {
+                    // Check for overlapping times with 1-hour buffer
+                    $q->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
+                      ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')]);
+                });
+            })
+            ->first();
+
+        if ($conflictingBooking) {
+            $conflictTime = Carbon::parse($conflictingBooking->time)->format('g:i A');
+            $conflictEndTime = Carbon::parse($conflictingBooking->time)->addHours($conflictingBooking->hours ?? 2)->format('g:i A');
+            return "busy_$conflictTime-$conflictEndTime";
+        }
+
+        // Priority 5: Available (lowest priority, default)
+        return 'available';
+    }
+
+    /**
+     * Format cleaner label with status indicator
+     */
+    protected static function formatCleanerLabel(User $cleaner, string $status): string
+    {
+        $name = $cleaner->first_name . ' ' . $cleaner->last_name;
+
+        return match ($status) {
+            'available' => "✅ $name (Available)",
+            'rejected' => "❌ $name (Already rejected)",
+            'no_availability' => "⚠️ $name (No availability set)",
+            'time_conflict' => "⚠️ $name (Outside available hours)",
+            default => str_starts_with($status, 'busy_') 
+                ? "⚠️ $name (Busy " . substr($status, 5) . ")"
+                : "⚠️ $name (Unavailable)",
+        };
     }
 }

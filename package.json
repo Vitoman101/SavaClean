@@ -4,7 +4,21 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "serve": "php artisan serve --host=192.168.0.19 --port=8000",
+        "scheduler": "php artisan schedule:work",
+        "queue": "php artisan queue:work",
+        "start": "concurrently \"npm run serve\" \"npm run scheduler\" \"npm run queue\" \"npm run dev\"",
+        "start:prod": "concurrently \"npm run serve\" \"npm run scheduler\" \"npm run queue\"",
+        "db:fresh": "php artisan migrate:fresh --seed",
+        "db:reset": "php artisan migrate:reset && php artisan migrate && php artisan db:seed",
+        "cleaner:test": "php artisan telegram:test",
+        "health:check": "curl http://localhost:8000/health",
+        "health:scheduler": "curl http://localhost:8000/health/scheduler",
+        "jobs:expired": "php artisan assignments:process-expired",
+        "jobs:sync": "php artisan queue:work --once App\\\\Jobs\\\\SyncBookingStatuses",
+        "cache:clear": "php artisan cache:clear && php artisan config:clear && php artisan route:clear && php artisan view:clear",
+        "setup": "composer install && npm install && php artisan key:generate && npm run db:fresh && npm run cache:clear"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^2.0.0",

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Services\CleanerAssignmentService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,10 @@ class BookingController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        \Log::info("Booking store method called with data: " . json_encode($request->all()));
+        
+        try {
+            $validated = $request->validate([
             // Step 1: Location & Time
             'address' => 'required|string|max:255',
             'date' => 'required|date|after_or_equal:today',
@@ -44,6 +48,10 @@ class BookingController extends Controller
             // Step 4: Terms
             'termsAccepted' => 'required|accepted',
         ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error("Validation failed: " . json_encode($e->errors()));
+            throw $e;
+        }
 
         // Calculate pricing based on service type
         $pricePerHour = $this->getServicePrice($validated['serviceType']);
@@ -52,25 +60,50 @@ class BookingController extends Controller
         // Convert time from 12-hour to 24-hour format
         $time24 = date('H:i:s', strtotime($validated['time']));
 
-        // Create the booking
-        Booking::create([
-            'user_id' => $request->user()->id,
-            'address' => $validated['address'],
-            'date' => $validated['date'],
-            'time' => $time24,
-            'hours' => $validated['hours'],
-            'service_type' => $validated['serviceType'],
-            'price_per_hour' => $pricePerHour,
-            'total_price' => $totalPrice,
-            'name' => $validated['name'],
-            'phone' => $validated['phone'],
-            'email' => $validated['email'],
-            'instructions' => $validated['instructions'],
-            'terms_accepted' => $validated['termsAccepted'],
-            'status' => 'pending',
-        ]);
+        try {
+            // Create the booking
+            $booking = Booking::create([
+                'user_id' => $request->user()->id,
+                'address' => $validated['address'],
+                'date' => $validated['date'],
+                'time' => $time24,
+                'hours' => $validated['hours'],
+                'service_type' => $validated['serviceType'],
+                'price_per_hour' => $pricePerHour,
+                'total_price' => $totalPrice,
+                'name' => $validated['name'],
+                'phone' => $validated['phone'],
+                'email' => $validated['email'],
+                'instructions' => $validated['instructions'],
+                'terms_accepted' => $validated['termsAccepted'],
+                'status' => 'pending',
+                'assignment_attempts' => 0,
+                'max_assignment_attempts' => 3,
+                'rejected_cleaner_ids' => [],
+            ]);
 
-        return Redirect::route('bookings')->with('success', 'Your booking has been submitted successfully! We will contact you soon to confirm your appointment.');
+            \Log::info("Booking created successfully with ID: {$booking->id}");
+
+            // Automatically assign a cleaner
+            $assignmentService = new CleanerAssignmentService();
+            $assignment = $assignmentService->assignCleanerToBooking($booking);
+
+            if ($assignment) {
+                $message = 'Your booking has been submitted successfully! A cleaner has been assigned and will confirm shortly.';
+                \Log::info("Cleaner assigned successfully for booking {$booking->id}");
+            } else {
+                $message = 'Your booking has been submitted successfully! We are finding the best cleaner for you.';
+                \Log::warning("No cleaner could be assigned for booking {$booking->id}");
+            }
+
+            return Redirect::route('bookings')->with('success', $message);
+
+        } catch (\Exception $e) {
+            \Log::error("Error creating booking: " . $e->getMessage());
+            \Log::error("Stack trace: " . $e->getTraceAsString());
+            
+            return back()->withErrors(['error' => 'There was an error processing your booking. Please try again.'])->withInput();
+        }
     }
 
     /**
@@ -152,8 +185,10 @@ class BookingController extends Controller
     private function mapStatus(string $status): string
     {
         return match($status) {
-            'pending' => 'Scheduled',
-            'confirmed' => 'Scheduled',
+            'pending' => 'Pending',
+            'pending_assignment' => 'Finding Cleaner',
+            'assigned' => 'Cleaner Assigned',
+            'confirmed' => 'Confirmed',
             'in_progress' => 'In Progress',
             'completed' => 'Completed',
             'cancelled' => 'Cancelled',

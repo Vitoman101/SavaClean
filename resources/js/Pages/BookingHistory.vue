@@ -74,8 +74,9 @@
                                     <td>
                                         <div class="badge badge-sm sm:badge-md" :class="{
                                             'badge-success': booking.status === 'Completed',
-                                            'badge-warning': booking.status === 'Scheduled',
-                                            'badge-info': booking.status === 'In Progress',
+                                            'badge-warning': booking.status === 'Pending' || booking.status === 'Finding Cleaner',
+                                            'badge-primary': booking.status === 'Cleaner Assigned',
+                                            'badge-info': booking.status === 'Confirmed' || booking.status === 'In Progress',
                                             'badge-error': booking.status === 'Cancelled'
                                         }">
                                             <span class="hidden sm:inline">{{ booking.status }}</span>
@@ -151,8 +152,9 @@
                         </div>
                         <div class="badge text-lg px-4 py-3" :class="{
                             'badge-success': selectedBooking.status === 'Completed',
-                            'badge-warning': selectedBooking.status === 'Scheduled',
-                            'badge-info': selectedBooking.status === 'In Progress',
+                            'badge-warning': selectedBooking.status === 'Pending' || selectedBooking.status === 'Finding Cleaner',
+                            'badge-primary': selectedBooking.status === 'Cleaner Assigned',
+                            'badge-info': selectedBooking.status === 'Confirmed' || selectedBooking.status === 'In Progress',
                             'badge-error': selectedBooking.status === 'Cancelled'
                         }">
                             {{ selectedBooking.status }}

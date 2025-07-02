@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingConfirmationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CleanerController;
 use App\Http\Controllers\ProfileController;
@@ -30,5 +31,18 @@ Route::middleware('auth')->group(function () {
 
 // Ensure Filament routes are loaded outside of Inertia middleware
 // This prevents Filament from being wrapped in Inertia responses
+
+// Public booking confirmation routes (no auth required) with rate limiting
+Route::middleware('throttle:10,1')->group(function () {
+    Route::get('/confirm-booking/{token}', [BookingConfirmationController::class, 'confirm'])->name('booking.confirm');
+    Route::get('/reject-booking/{token}', [BookingConfirmationController::class, 'reject'])->name('booking.reject');
+});
+
+// Telegram webhook (silent bot - no responses)
+Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handle']);
+
+// Health check endpoints (no auth required)
+Route::get('/health', [\App\Http\Controllers\HealthCheckController::class, 'index']);
+Route::get('/health/scheduler', [\App\Http\Controllers\HealthCheckController::class, 'scheduler']);
 
 require __DIR__.'/auth.php';
