@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        //
+        $middleware->alias([
+            'restrict.cleaners' => \App\Http\Middleware\RestrictCleaners::class,
+            'cleaner.only' => \App\Http\Middleware\CleanerOnly::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -70,6 +70,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Booking::class);
     }
 
+    public function cleanerAvailabilities(): HasMany
+    {
+        return $this->hasMany(CleanerAvailability::class);
+    }
+
     /**
      * Check if the user is an admin.
      */

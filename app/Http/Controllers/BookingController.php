@@ -102,7 +102,8 @@ class BookingController extends Controller
             });
 
         return Inertia::render('BookingHistory', [
-            'bookings' => $bookings
+            'bookings' => $bookings,
+            'user' => auth()->user()
         ]);
     }
 

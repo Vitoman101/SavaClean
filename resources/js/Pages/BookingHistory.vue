@@ -258,48 +258,25 @@
             </form>
         </dialog>
 
-        <!-- DaisyUI Dock Navigation -->
-        <div class="dock fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-white/30">
-            <button :class="{ 'dock-active': currentTab === 'dashboard' }" @click="navigateTo('/dashboard')">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-                <span class="dock-label">Home</span>
-            </button>
-            
-            <button :class="{ 'dock-active': currentTab === 'bookings' }" @click="currentTab = 'bookings'">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span class="dock-label">Bookings</span>
-            </button>
-            
-            <button :class="{ 'dock-active': currentTab === 'services' }" @click="currentTab = 'services'">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <span class="dock-label">Services</span>
-            </button>
-            
-            <button :class="{ 'dock-active': currentTab === 'profile' }" @click="navigateTo('/profile')">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span class="dock-label">Profile</span>
-            </button>
-        </div>
+        <!-- Dock Navigation -->
+        <Dock :user="props.user" v-model:current-tab="currentTab" />
     </div>
 </template>
 
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
 import { ref, computed } from 'vue'
+import Dock from '@/Components/Dock.vue'
 
 // Props from backend
 const props = defineProps({
     bookings: {
         type: Array,
         default: () => []
+    },
+    user: {
+        type: Object,
+        required: true
     }
 })
 
@@ -358,10 +335,6 @@ const formatDate = (date) => {
     return new Date(date).toLocaleDateString(undefined, options)
 }
 
-// Navigation
-const navigateTo = (url) => {
-    window.location.href = url
-}
 
 // Booking details modal
 const viewBookingDetails = (booking) => {

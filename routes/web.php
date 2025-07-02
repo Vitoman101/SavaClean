@@ -1,25 +1,31 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CleanerController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Foundation\Application;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome'));
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('Dashboard'))->name('dashboard');
+    // Client-only routes (restricted from cleaners)
+    Route::middleware('restrict.cleaners')->group(function () {
+        Route::get('/dashboard', fn () => Inertia::render('Dashboard', ['user' => auth()->user()]))->name('dashboard');
+        Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
+        Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+        Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
+    });
     
-    Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
-    Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
-    
+    // Shared routes (available to all authenticated users)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
-    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
+    // Cleaner-only routes
+    Route::middleware('cleaner.only')->group(function () {
+        Route::get('/cleaner/dashboard', [CleanerController::class, 'dashboard'])->name('cleaner.dashboard');
+        Route::post('/cleaner/availability', [CleanerController::class, 'updateAvailability'])->name('cleaner.availability.update');
+    });
 });
 
 // Ensure Filament routes are loaded outside of Inertia middleware
