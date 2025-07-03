@@ -83,10 +83,12 @@
                                                 type="date" 
                                                 class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all cursor-pointer"
                                                 :min="minDate"
+                                                :max="maxDate"
                                                 required
                                                 @click="openDatePicker"
                                             />
                                         </div>
+                                        <p class="text-sm text-gray-500 mt-1">Select a date between tomorrow and one month from now</p>
                                     </div>
 
                                     <!-- Time Picker -->
@@ -233,6 +235,7 @@
                                             type="tel" 
                                             placeholder="+1 (555) 123-4567"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            @input="handlePhoneInput"
                                             required
                                         />
                                     </div>
@@ -245,9 +248,11 @@
                                             v-model="form.email" 
                                             type="email" 
                                             placeholder="john@example.com"
-                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            :class="['mt-1 block w-full px-3 py-2.5 border rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all', 
+                                                     form.email && !isValidEmail ? 'border-red-500' : 'border-gray-200']"
                                             required
                                         />
+                                        <p v-if="form.email && !isValidEmail" class="text-sm text-red-500 mt-1">Please enter a valid email address</p>
                                     </div>
 
                                     <!-- Special Instructions -->
@@ -460,8 +465,15 @@ const form = useForm({
 
 // Computed properties
 const minDate = computed(() => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    return tomorrow.toISOString().split('T')[0]
+})
+
+const maxDate = computed(() => {
     const today = new Date()
-    return today.toISOString().split('T')[0]
+    const oneMonthFromToday = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate())
+    return oneMonthFromToday.toISOString().split('T')[0]
 })
 
 const selectedService = computed(() => {
@@ -478,8 +490,14 @@ const isStep1Valid = computed(() => {
     return form.address && form.date && form.time && form.hours
 })
 
+const isValidEmail = computed(() => {
+    if (!form.email) return true // Don't show error for empty field
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(form.email)
+})
+
 const isStep3Valid = computed(() => {
-    return form.name && form.phone && form.email
+    return form.name && form.phone && form.email && isValidEmail.value
 })
 
 // Navigation methods
@@ -504,11 +522,7 @@ const formatDate = (date) => {
 
 // Submit booking
 const submitBooking = () => {
-    form.post(route('booking.store'), {
-        onSuccess: () => {
-            // Redirect to confirmation page or dashboard
-        }
-    })
+    form.post(route('booking.store'))
 }
 
 // Date picker helper
@@ -517,6 +531,14 @@ const openDatePicker = () => {
     if (dateInput.value) {
         dateInput.value.showPicker()
     }
+}
+
+// Phone input handler - only allow numbers and common phone characters
+const handlePhoneInput = (event) => {
+    // Allow: numbers, spaces, dashes, parentheses, plus sign
+    const allowedChars = /[0-9\s\-\(\)\+]/g
+    const cleaned = event.target.value.match(allowedChars)
+    form.phone = cleaned ? cleaned.join('') : ''
 }
 </script>
 

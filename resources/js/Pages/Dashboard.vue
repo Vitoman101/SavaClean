@@ -72,8 +72,12 @@
                                     'badge-warning': activity.status === 'Pending' || activity.status === 'Finding Cleaner',
                                     'badge-primary': activity.status === 'Cleaner Assigned',
                                     'badge-info': activity.status === 'Confirmed' || activity.status === 'In Progress',
-                                    'badge-error': activity.status === 'Cancelled'
+                                    'badge-error': activity.status === 'Cancelled',
+                                    'badge-ghost': activity.status === 'Getting Started'
                                 }">{{ activity.status }}</div>
+                            </div>
+                            <div v-if="props.recentBookings && props.recentBookings.length > 0" class="mt-4">
+                                <a href="/bookings" class="text-sm text-primary hover:underline">View all bookings →</a>
                             </div>
                         </div>
                     </div>
@@ -100,6 +104,10 @@ const props = defineProps({
     user: {
         type: Object,
         required: true
+    },
+    recentBookings: {
+        type: Array,
+        default: () => []
     }
 })
 
@@ -110,29 +118,20 @@ const userInitials = computed(() => {
 })
 
 
-const recentActivity = ref([
-    {
-        id: 1,
-        icon: '🧹',
-        title: 'Regular Cleaning Completed',
-        date: 'October 20, 2024',
-        status: 'Completed'
-    },
-    {
-        id: 2,
-        icon: '📅',
-        title: 'Next Cleaning Scheduled',
-        date: 'October 25, 2024',
-        status: 'Scheduled'
-    },
-    {
-        id: 3,
-        icon: '❄️',
-        title: 'AC Cleaning Booked',
-        date: 'October 18, 2024',
-        status: 'Pending'
+const recentActivity = computed(() => {
+    if (props.recentBookings && props.recentBookings.length > 0) {
+        return props.recentBookings
     }
-])
+    
+    // Fallback message when no bookings exist
+    return [{
+        id: 'empty',
+        icon: '📅',
+        title: 'No recent bookings',
+        date: 'Book your first cleaning service',
+        status: 'Getting Started'
+    }]
+})
 
 // Service click handlers
 const handleScheduleClick = () => {

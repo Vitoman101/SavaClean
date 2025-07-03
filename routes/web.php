@@ -11,7 +11,45 @@ Route::get('/', fn () => Inertia::render('Welcome'));
 Route::middleware('auth')->group(function () {
     // Client-only routes (restricted from cleaners)
     Route::middleware('restrict.cleaners')->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('Dashboard', ['user' => auth()->user()]))->name('dashboard');
+        Route::get('/dashboard', function () {
+            $recentBookings = App\Models\Booking::where('user_id', auth()->id())
+                ->orderBy('created_at', 'desc')
+                ->limit(3)
+                ->get()
+                ->map(function ($booking) {
+                    return [
+                        'id' => $booking->id,
+                        'icon' => match($booking->service_type) {
+                            'basic' => '🧹',
+                            'deep' => '✨',
+                            'moveinout' => '📦',
+                            default => '🏠'
+                        },
+                        'title' => match($booking->service_type) {
+                            'basic' => 'Basic Cleaning',
+                            'deep' => 'Deep Cleaning',
+                            'moveinout' => 'Move-in/Move-out',
+                            default => 'Unknown Service'
+                        },
+                        'date' => $booking->date?->format('F j, Y') ?? 'Not scheduled',
+                        'status' => match($booking->status) {
+                            'pending' => 'Pending',
+                            'pending_assignment' => 'Finding Cleaner',
+                            'assigned' => 'Cleaner Assigned',
+                            'confirmed' => 'Confirmed',
+                            'in_progress' => 'In Progress',
+                            'completed' => 'Completed',
+                            'cancelled' => 'Cancelled',
+                            default => 'Unknown'
+                        }
+                    ];
+                });
+            
+            return Inertia::render('Dashboard', [
+                'user' => auth()->user(),
+                'recentBookings' => $recentBookings
+            ]);
+        })->name('dashboard');
         Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
         Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');

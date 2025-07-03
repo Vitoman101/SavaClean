@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Booking;
 use App\Models\BookingAssignment;
+use App\Services\CleanerAssignmentService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -67,6 +68,28 @@ class SyncBookingStatuses implements ShouldQueue
         foreach ($orphanedAssignments as $assignment) {
             $assignment->delete();
             Log::warning("Deleted orphaned assignment #{$assignment->id}");
+            $inconsistencies++;
+        }
+
+        // NEW: Check for bookings in pending_assignment status with 0 attempts (orphaned bookings)
+        $orphanedBookings = Booking::where('status', 'pending_assignment')
+            ->where('assignment_attempts', 0)
+            ->where('created_at', '<', now()->subMinutes(5)) // Only if older than 5 minutes
+            ->get();
+
+        foreach ($orphanedBookings as $booking) {
+            Log::warning("Found orphaned booking #{$booking->id} with 0 assignment attempts");
+            
+            // Try to assign a cleaner
+            $assignmentService = new CleanerAssignmentService();
+            $assignment = $assignmentService->assignCleanerToBooking($booking);
+            
+            if ($assignment) {
+                Log::info("Successfully assigned orphaned booking #{$booking->id} to cleaner #{$assignment->cleaner_id}");
+            } else {
+                Log::warning("Could not assign orphaned booking #{$booking->id} - no cleaners available");
+            }
+            
             $inconsistencies++;
         }
 

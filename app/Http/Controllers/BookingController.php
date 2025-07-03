@@ -32,7 +32,7 @@ class BookingController extends Controller
             $validated = $request->validate([
             // Step 1: Location & Time
             'address' => 'required|string|max:255',
-            'date' => 'required|date|after_or_equal:today',
+            'date' => 'required|date|after:today|before_or_equal:' . now()->addMonth()->format('Y-m-d'),
             'time' => 'required|string',
             'hours' => 'required|integer|min:2|max:8',
             
@@ -47,6 +47,9 @@ class BookingController extends Controller
             
             // Step 4: Terms
             'termsAccepted' => 'required|accepted',
+        ], [
+            'date.after' => 'Bookings must be made at least one day in advance.',
+            'date.before_or_equal' => 'Bookings can only be made up to one month in advance.',
         ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error("Validation failed: " . json_encode($e->errors()));
@@ -89,14 +92,19 @@ class BookingController extends Controller
             $assignment = $assignmentService->assignCleanerToBooking($booking);
 
             if ($assignment) {
-                $message = 'Your booking has been submitted successfully! A cleaner has been assigned and will confirm shortly.';
+                $message = 'Your booking has been submitted successfully!';
                 \Log::info("Cleaner assigned successfully for booking {$booking->id}");
             } else {
                 $message = 'Your booking has been submitted successfully! We are finding the best cleaner for you.';
                 \Log::warning("No cleaner could be assigned for booking {$booking->id}");
             }
 
-            return Redirect::route('bookings')->with('success', $message);
+            return Redirect::route('bookings', [
+                'success' => 1,
+                'booking_id' => $booking->id,
+                'cleaner_assigned' => $assignment !== null ? 1 : 0,
+                'message' => urlencode($message)
+            ]);
 
         } catch (\Exception $e) {
             \Log::error("Error creating booking: " . $e->getMessage());
@@ -136,7 +144,8 @@ class BookingController extends Controller
 
         return Inertia::render('BookingHistory', [
             'bookings' => $bookings,
-            'user' => auth()->user()
+            'user' => auth()->user(),
+            'flash' => session()->all()
         ]);
     }
 

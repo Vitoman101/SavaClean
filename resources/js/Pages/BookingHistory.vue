@@ -262,12 +262,51 @@
 
         <!-- Dock Navigation -->
         <Dock :user="props.user" v-model:current-tab="currentTab" />
+
+        <!-- Success Modal -->
+        <div v-if="showSuccessModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+                <!-- Success Icon -->
+                <div class="text-center mb-4">
+                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">🎉 Booking Submitted Successfully!</h3>
+                </div>
+
+                <!-- Content -->
+                <div class="text-center mb-6">
+                    <p class="text-gray-600 mb-4">{{ modalData?.message }}</p>
+                    <div v-if="modalData?.cleaner_assigned" class="p-3 bg-green-50 rounded-lg mb-4">
+                        <p class="text-sm text-green-700">✅ A cleaner has been assigned and will confirm shortly!</p>
+                    </div>
+                    
+                    <div v-else class="p-3 bg-blue-50 rounded-lg mb-4">
+                        <p class="text-sm text-blue-700">🔍 We're finding the best cleaner for you.</p>
+                        <p class="text-xs text-blue-600 mt-1">📱 You'll be notified when a cleaner accepts your job.</p>
+                        <p class="text-xs text-blue-600">⏰ This usually takes 5-15 minutes.</p>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="text-center">
+                    <button 
+                        @click="closeModal"
+                        class="w-full px-6 py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200"
+                    >
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Dock from '@/Components/Dock.vue'
 
 // Props from backend
@@ -329,6 +368,34 @@ const displayedPages = computed(() => {
     
     return pages
 })
+
+// Modal handling
+const showSuccessModal = ref(false)
+const modalData = ref(null)
+
+onMounted(() => {
+    const urlParams = new URLSearchParams(window.location.search)
+    
+    console.log('URL params:', Object.fromEntries(urlParams))
+    
+    if (urlParams.get('success') === '1') {
+        modalData.value = {
+            success: true,
+            booking_id: urlParams.get('booking_id'),
+            cleaner_assigned: urlParams.get('cleaner_assigned') === '1',
+            message: decodeURIComponent(urlParams.get('message') || '').replace(/\+/g, ' ')
+        }
+        showSuccessModal.value = true
+        
+        // Clean up URL after showing modal
+        const cleanUrl = window.location.pathname
+        window.history.replaceState({}, document.title, cleanUrl)
+    }
+})
+
+const closeModal = () => {
+    showSuccessModal.value = false
+}
 
 // Date formatting
 const formatDate = (date) => {
