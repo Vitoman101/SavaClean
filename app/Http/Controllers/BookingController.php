@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\City;
 use App\Models\User;
+use App\Services\AvailabilityCacheService;
 use App\Services\CleanerAssignmentService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -16,23 +17,20 @@ use Inertia\Response;
 
 class BookingController extends Controller
 {
+    private AvailabilityCacheService $cacheService;
+
+    public function __construct(AvailabilityCacheService $cacheService)
+    {
+        $this->cacheService = $cacheService;
+    }
+
     /**
      * Display the booking form.
      */
     public function create(): Response
     {
-        $cities = City::active()
-            ->ordered()
-            ->get()
-            ->map(function ($city) {
-                return [
-                    'id' => $city->id,
-                    'name' => $city->name,
-                    'country_code' => $city->country_code,
-                    'flag' => $city->flag,
-                    'display_name' => $city->display_name,
-                ];
-            });
+        // Use cached cities for better performance
+        $cities = $this->cacheService->getCachedCities();
             
         return Inertia::render('BookingWizard', [
             'cities' => $cities
@@ -111,6 +109,9 @@ class BookingController extends Controller
             ]);
 
             \Log::info("Booking created successfully with ID: {$booking->id}");
+
+            // Invalidate availability cache for this date
+            $this->cacheService->invalidateAvailabilityCache($validated['date']);
 
             // Automatically assign a cleaner
             $assignmentService = new CleanerAssignmentService();

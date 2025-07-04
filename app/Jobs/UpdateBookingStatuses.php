@@ -20,41 +20,42 @@ class UpdateBookingStatuses implements ShouldQueue
      */
     public function handle(): void
     {
-        Log::info('Starting automatic booking status updates...');
-
         $now = now();
         $updatedCount = 0;
 
-        // Update confirmed bookings to in_progress when their start time has arrived
-        $bookingsToStart = Booking::where('status', 'confirmed')
-            ->where('date', '<=', $now->toDateString())
+        // Quick exit: Only check bookings for today and yesterday to limit scope
+        $dateRange = [
+            $now->subDay()->toDateString(),  // Yesterday (for overnight jobs)
+            $now->toDateString(),            // Today
+        ];
+
+        // OPTIMIZATION 1: Use bulk updates instead of individual updates
+        // Update confirmed bookings to in_progress (bulk update)
+        $startedCount = Booking::where('status', 'confirmed')
+            ->whereIn('date', $dateRange)
             ->whereRaw('CONCAT(date, " ", time) <= ?', [$now->format('Y-m-d H:i:s')])
-            ->get();
+            ->update(['status' => 'in_progress']);
 
-        foreach ($bookingsToStart as $booking) {
-            $booking->update(['status' => 'in_progress']);
-            Log::info("Updated booking #{$booking->id} from 'confirmed' to 'in_progress'");
-            $updatedCount++;
+        if ($startedCount > 0) {
+            Log::info("Bulk updated {$startedCount} bookings from 'confirmed' to 'in_progress'");
+            $updatedCount += $startedCount;
         }
 
-        // Update in_progress bookings to completed when their end time has passed
-        $bookingsToComplete = Booking::where('status', 'in_progress')
-            ->where('date', '<=', $now->toDateString())
+        // OPTIMIZATION 2: Use bulk updates for completions
+        $completedCount = Booking::where('status', 'in_progress')
+            ->whereIn('date', $dateRange)
             ->whereRaw('ADDTIME(CONCAT(date, " ", time), SEC_TO_TIME(hours * 3600)) <= ?', [$now->format('Y-m-d H:i:s')])
-            ->get();
+            ->update(['status' => 'completed']);
 
-        foreach ($bookingsToComplete as $booking) {
-            $booking->update(['status' => 'completed']);
-            Log::info("Updated booking #{$booking->id} from 'in_progress' to 'completed'");
-            $updatedCount++;
+        if ($completedCount > 0) {
+            Log::info("Bulk updated {$completedCount} bookings from 'in_progress' to 'completed'");
+            $updatedCount += $completedCount;
         }
 
+        // OPTIMIZATION 3: Only log when there are actual updates
         if ($updatedCount > 0) {
             Log::info("Automatically updated {$updatedCount} booking statuses");
-        } else {
-            Log::info("No booking status updates needed");
         }
-
-        Log::info('Automatic booking status updates completed');
+        // No need to log when nothing happens - reduces log noise
     }
 }

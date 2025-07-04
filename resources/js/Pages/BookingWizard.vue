@@ -142,6 +142,9 @@
                                                 <span v-else-if="form.date && timeSlotAvailability[time] === true" class="text-green-600"> ✓</span>
                                             </option>
                                         </select>
+                                        <p v-if="timeWasCleared" class="text-sm text-orange-600 mt-1">
+                                            ⚠️ Your selected time is no longer available for this date. Please choose a different time.
+                                        </p>
                                         <p v-if="Object.keys(timeSlotAvailability).length > 0 && Object.values(timeSlotAvailability).every(available => !available)" 
                                            class="text-sm text-red-600 mt-1">
                                             ⚠️ No cleaners available for this date. Please choose a different date.
@@ -551,7 +554,20 @@ const totalPrice = computed(() => {
 
 // Validation
 const isStep1Valid = computed(() => {
-    return form.city_id && form.address && form.date && form.time && form.hours
+    // Check if all required fields are filled
+    const fieldsValid = form.city_id && form.address && form.date && form.time && form.hours
+    
+    // If fields are not valid, return false
+    if (!fieldsValid) return false
+    
+    // If we have availability data, check if selected time is available
+    if (Object.keys(timeSlotAvailability.value).length > 0) {
+        // Check if the selected time slot is available (true) or unavailable (false)
+        return timeSlotAvailability.value[form.time] === true
+    }
+    
+    // If we don't have availability data yet (still loading), consider it invalid
+    return false
 })
 
 const isValidEmail = computed(() => {
@@ -567,6 +583,7 @@ const isStep3Valid = computed(() => {
 // Availability checking
 const timeSlotAvailability = ref({})
 const checkingAvailability = ref(false)
+const timeWasCleared = ref(false)
 
 const checkAvailability = async () => {
     if (!form.date || !form.hours) return
@@ -593,9 +610,27 @@ const checkAvailability = async () => {
 }
 
 // Watch for date or hours changes to update availability
-watch([() => form.date, () => form.hours], () => {
+watch([() => form.date, () => form.hours], async () => {
     if (form.date && form.hours) {
-        checkAvailability()
+        await checkAvailability()
+        
+        // After checking availability, clear the selected time if it's no longer available
+        if (form.time && timeSlotAvailability.value[form.time] === false) {
+            form.time = ''
+            timeWasCleared.value = true
+            
+            // Clear the notification after 5 seconds
+            setTimeout(() => {
+                timeWasCleared.value = false
+            }, 5000)
+        }
+    }
+})
+
+// Watch for time selection changes to clear the warning
+watch(() => form.time, () => {
+    if (form.time) {
+        timeWasCleared.value = false
     }
 })
 
