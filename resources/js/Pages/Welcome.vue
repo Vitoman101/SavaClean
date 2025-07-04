@@ -1,8 +1,17 @@
 <template>
   <!-- Hero Section - Full Screen -->
-  <div class="h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
+  <div class="h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col relative overflow-hidden">
+    <!-- Animated Background Bubbles -->
+    <div class="absolute inset-0 z-0">
+      <div class="bubble bubble-1"></div>
+      <div class="bubble bubble-2"></div>
+      <div class="bubble bubble-3"></div>
+      <div class="bubble bubble-4"></div>
+      <div class="bubble bubble-5"></div>
+      <div class="bubble bubble-6"></div>
+    </div>
     <!-- Navigation -->
-    <nav class="container mx-auto px-6 py-4">
+    <nav class="container mx-auto px-6 py-4 relative z-10">
       <div class="flex justify-between items-center">
         <div class="flex items-center space-x-2">
           <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
@@ -20,7 +29,7 @@
     </nav>
 
     <!-- Hero Content - Centered -->
-    <div class="flex-1 flex items-center justify-center">
+    <div class="flex-1 flex items-center justify-center relative z-10">
       <div class="container mx-auto px-6">
         <div class="text-center max-w-4xl mx-auto">
           <h1 class="text-6xl font-bold text-primary-500 mb-6 animate-fade-in">
@@ -148,5 +157,124 @@ import { Head, Link } from '@inertiajs/vue3'
 /* Custom glassmorphism effect */
 .backdrop-blur-sm {
   backdrop-filter: blur(10px);
+}
+
+/* Lava Lamp Bubble Animations */
+@keyframes float-1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -30px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+@keyframes float-2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-40px, -20px) scale(1.2);
+  }
+}
+
+@keyframes float-3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(20px, 30px) scale(0.8);
+  }
+  75% {
+    transform: translate(-30px, -10px) scale(1.1);
+  }
+}
+
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.4;
+  filter: blur(1px);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 15%;
+  width: 30%;
+  height: 30%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+.bubble-1 {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(34, 197, 194, 0.3));
+  top: 10%;
+  left: 10%;
+  animation: float-1 20s infinite;
+}
+
+.bubble-2 {
+  width: 200px;
+  height: 200px;
+  background: linear-gradient(135deg, rgba(34, 197, 194, 0.2), rgba(59, 130, 246, 0.2));
+  top: 60%;
+  right: 15%;
+  animation: float-2 25s infinite reverse;
+}
+
+.bubble-3 {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, rgba(0, 74, 173, 0.4), rgba(34, 197, 194, 0.3));
+  top: 30%;
+  right: 30%;
+  animation: float-3 18s infinite;
+}
+
+.bubble-4 {
+  width: 150px;
+  height: 150px;
+  background: linear-gradient(135deg, rgba(34, 197, 194, 0.25), rgba(59, 130, 246, 0.25));
+  bottom: 20%;
+  left: 20%;
+  animation: float-1 22s infinite reverse;
+}
+
+.bubble-5 {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(0, 74, 173, 0.25));
+  top: 50%;
+  left: 50%;
+  animation: float-2 19s infinite;
+}
+
+.bubble-6 {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, rgba(34, 197, 194, 0.4), rgba(59, 130, 246, 0.3));
+  bottom: 10%;
+  right: 40%;
+  animation: float-3 16s infinite reverse;
+}
+
+/* Mobile responsiveness for bubbles */
+@media (max-width: 768px) {
+  .bubble-1 { width: 80px; height: 80px; }
+  .bubble-2 { width: 120px; height: 120px; }
+  .bubble-3 { width: 60px; height: 60px; }
+  .bubble-4 { width: 100px; height: 100px; }
+  .bubble-5 { width: 70px; height: 70px; }
+  .bubble-6 { width: 50px; height: 50px; }
 }
 </style>

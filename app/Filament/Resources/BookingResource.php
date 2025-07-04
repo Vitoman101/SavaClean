@@ -58,7 +58,14 @@ class BookingResource extends Resource
                                     ->default('client')
                                     ->required(),
                             ])
-                            ->columnSpanFull(),
+                            ->columnSpan(2),
+                        Forms\Components\Select::make('city_id')
+                            ->label('City')
+                            ->relationship('city', 'name')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->display_name)
+                            ->searchable()
+                            ->preload()
+                            ->required(),
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255),
@@ -165,6 +172,11 @@ class BookingResource extends Resource
                     ->searchable()
                     ->sortable(),
                     
+                Tables\Columns\TextColumn::make('city.display_name')
+                    ->label('City')
+                    ->searchable(['cities.name'])
+                    ->sortable('city_id'),
+                    
                 Tables\Columns\TextColumn::make('name')
                     ->label('Booking Name')
                     ->searchable(),
@@ -214,6 +226,11 @@ class BookingResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('city_id')
+                    ->label('City')
+                    ->relationship('city', 'name')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->display_name)
+                    ->preload(),
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending',
@@ -395,17 +412,34 @@ class BookingResource extends Resource
             return 'time_conflict';
         }
 
-        // Priority 4: Check for conflicting bookings with 1-hour buffer
+        // Priority 4: Check for conflicting bookings with smart 1-hour buffer
         $conflictingBooking = $cleaner->assignedBookings()
             ->where('date', $bookingDate->format('Y-m-d'))
             ->where('status', '!=', 'cancelled')
             ->where('status', '!=', 'completed')
             ->where('id', '!=', $booking->id) // Exclude current booking
-            ->where(function ($query) use ($bookingTime, $bookingEndTime) {
-                $query->where(function ($q) use ($bookingTime, $bookingEndTime) {
-                    // Check for overlapping times with 1-hour buffer
-                    $q->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
-                      ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')]);
+            ->where(function ($query) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                // Smart buffer logic: only apply buffer if existing job doesn't end at availability cutoff
+                $query->where(function ($subQuery) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                    // Case 1: Direct time overlap (no buffer needed)
+                    $subQuery->where(function ($directOverlap) use ($bookingTime, $bookingEndTime) {
+                        $directOverlap->whereRaw('time < ?', [$bookingEndTime->format('H:i:s')])
+                                   ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$bookingTime->format('H:i:s')]);
+                    })
+                    // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
+                    ->orWhere(function ($bufferConflict) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                        $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
+                                      ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')])
+                                      // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
+                                      ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
+                                          SELECT to_time 
+                                          FROM cleaner_availabilities ca 
+                                          WHERE ca.user_id = bookings.cleaner_id 
+                                          AND ca.day_of_week = ? 
+                                          AND ca.is_available = true 
+                                          LIMIT 1
+                                      )', [$dayOfWeek]);
+                    });
                 });
             })
             ->first();

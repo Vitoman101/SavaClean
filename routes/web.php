@@ -83,4 +83,9 @@ Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookControlle
 Route::get('/health', [\App\Http\Controllers\HealthCheckController::class, 'index']);
 Route::get('/health/scheduler', [\App\Http\Controllers\HealthCheckController::class, 'scheduler']);
 
+// API routes for availability checking
+Route::middleware('auth')->group(function () {
+    Route::get('/api/availability', [\App\Http\Controllers\Api\AvailabilityController::class, 'getAvailableTimeSlots']);
+});
+
 require __DIR__.'/auth.php';

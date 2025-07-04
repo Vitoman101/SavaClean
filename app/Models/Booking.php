@@ -20,6 +20,7 @@ class Booking extends Model
 
     protected $fillable = [
         'user_id',
+        'city_id',
         'cleaner_id',
         'address',
         'date',
@@ -55,6 +56,11 @@ class Booking extends Model
     public function cleaner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cleaner_id');
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
     }
 
     public function assignments(): HasMany

@@ -77,7 +77,12 @@ class TelegramNotificationService
             default => 'Cleaning Service'
         };
 
+        // Load city relation if not already loaded
+        $booking->load('city');
+        $cityName = $booking->city ? $booking->city->display_name : 'Unknown City';
+
         return "🧹 *New Cleaning Assignment!*\n\n" .
+               "🏙️ *City:* {$cityName}\n" .
                "📋 *Service:* {$serviceType}\n" .
                "📅 *Date:* {$booking->date->format('l, M j, Y')}\n" .
                "⏰ *Time:* {$booking->time}\n" .

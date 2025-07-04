@@ -59,6 +59,28 @@
                                         <p class="text-sm text-slate-600">Tell us your location and preferred time</p>
                                     </div>
 
+                                    <!-- City Dropdown -->
+                                    <div>
+                                        <label for="city" class="block text-primary-500 font-medium mb-1">Service City</label>
+                                        <select 
+                                            id="city"
+                                            v-model="form.city_id" 
+                                            class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            required
+                                        >
+                                            <option disabled value="">
+                                                Select your city
+                                            </option>
+                                            <option 
+                                                v-for="city in cities" 
+                                                :key="city.id" 
+                                                :value="city.id"
+                                            >
+                                                {{ city.flag }} {{ city.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+
                                     <!-- Address Input -->
                                     <div>
                                         <label for="address" class="block text-primary-500 font-medium mb-1">Service Address</label>
@@ -93,17 +115,40 @@
 
                                     <!-- Time Picker -->
                                     <div>
-                                        <label for="time" class="block text-primary-500 font-medium mb-1">Start Time</label>
+                                        <label for="time" class="block text-primary-500 font-medium mb-1">
+                                            Start Time
+                                            <span v-if="checkingAvailability" class="text-xs text-gray-500 ml-2">
+                                                (Checking availability...)
+                                            </span>
+                                        </label>
                                         <select 
                                             id="time"
                                             v-model="form.time" 
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            :disabled="checkingAvailability"
                                         >
-                                            <option disabled value="">Select time</option>
-                                            <option v-for="time in availableTimes" :key="time" :value="time">
+                                            <option disabled value="">
+                                                {{ checkingAvailability ? 'Checking availability...' : 'Select time' }}
+                                            </option>
+                                            <option 
+                                                v-for="time in availableTimes" 
+                                                :key="time" 
+                                                :value="time"
+                                                :disabled="form.date && timeSlotAvailability[time] === false"
+                                                :class="form.date && timeSlotAvailability[time] === false ? 'text-gray-400' : ''"
+                                            >
                                                 {{ time }}
+                                                <span v-if="form.date && timeSlotAvailability[time] === false"> (No cleaners available)</span>
+                                                <span v-else-if="form.date && timeSlotAvailability[time] === true" class="text-green-600"> ✓</span>
                                             </option>
                                         </select>
+                                        <p v-if="Object.keys(timeSlotAvailability).length > 0 && Object.values(timeSlotAvailability).every(available => !available)" 
+                                           class="text-sm text-red-600 mt-1">
+                                            ⚠️ No cleaners available for this date. Please choose a different date.
+                                        </p>
+                                        <p v-if="form.errors.time" class="text-sm text-red-600 mt-1">
+                                            {{ form.errors.time }}
+                                        </p>
                                     </div>
 
                                     <!-- Hours Selector -->
@@ -315,6 +360,12 @@
                                                     <p class="font-semibold">${{ currentStep >= 4 ? selectedService?.price * form.hours : '---' }}</p>
                                                 </div>
 
+                                                <!-- City -->
+                                                <div>
+                                                    <p class="text-sm text-slate-600">City</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 && selectedCity ? selectedCity.display_name : 'To be selected' }}</p>
+                                                </div>
+
                                                 <!-- Date & Time -->
                                                 <div>
                                                     <p class="text-sm text-slate-600">Date & Time</p>
@@ -401,9 +452,17 @@
 </template>
 
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3'
-import { ref, computed } from 'vue'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
+import { ref, computed, watch } from 'vue'
 import Checkbox from '@/Components/Checkbox.vue'
+
+// Props
+const props = defineProps({
+    cities: {
+        type: Array,
+        default: () => []
+    }
+})
 
 // Navigation state
 const currentStep = ref(1)
@@ -444,22 +503,23 @@ const availableTimes = ref([
 
 // Form data
 const form = useForm({
-    // Step 1
+    // Step 1: Location & Time (includes city)
+    city_id: '',
     address: '',
     date: '',
     time: '',
     hours: 3,
     
-    // Step 2
+    // Step 2: Service Type
     serviceType: '',
     
-    // Step 3
+    // Step 3: Customer Details
     name: '',
     phone: '',
     email: '',
     instructions: '',
     
-    // Step 4
+    // Step 4: Terms
     termsAccepted: false
 })
 
@@ -480,6 +540,10 @@ const selectedService = computed(() => {
     return services.value.find(s => s.id === form.serviceType)
 })
 
+const selectedCity = computed(() => {
+    return props.cities.find(c => c.id === form.city_id)
+})
+
 const totalPrice = computed(() => {
     if (!selectedService.value) return 0
     return selectedService.value.price * form.hours
@@ -487,7 +551,7 @@ const totalPrice = computed(() => {
 
 // Validation
 const isStep1Valid = computed(() => {
-    return form.address && form.date && form.time && form.hours
+    return form.city_id && form.address && form.date && form.time && form.hours
 })
 
 const isValidEmail = computed(() => {
@@ -498,6 +562,41 @@ const isValidEmail = computed(() => {
 
 const isStep3Valid = computed(() => {
     return form.name && form.phone && form.email && isValidEmail.value
+})
+
+// Availability checking
+const timeSlotAvailability = ref({})
+const checkingAvailability = ref(false)
+
+const checkAvailability = async () => {
+    if (!form.date || !form.hours) return
+    
+    checkingAvailability.value = true
+    try {
+        const response = await fetch(`/api/availability?date=${form.date}&hours=${form.hours}`, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        
+        const data = await response.json()
+        if (data.success) {
+            timeSlotAvailability.value = data.availability
+        }
+    } catch (error) {
+        console.error('Error checking availability:', error)
+        timeSlotAvailability.value = {}
+    } finally {
+        checkingAvailability.value = false
+    }
+}
+
+// Watch for date or hours changes to update availability
+watch([() => form.date, () => form.hours], () => {
+    if (form.date && form.hours) {
+        checkAvailability()
+    }
 })
 
 // Navigation methods
@@ -520,9 +619,16 @@ const formatDate = (date) => {
     return new Date(date).toLocaleDateString(undefined, options)
 }
 
-// Submit booking
+// Submit booking with error handling
 const submitBooking = () => {
-    form.post(route('booking.store'))
+    form.post(route('booking.store'), {
+        onError: (errors) => {
+            // If there's a time slot or city error, scroll back to step 1
+            if (errors.time || errors.city_id) {
+                currentStep.value = 1
+            }
+        }
+    })
 }
 
 // Date picker helper

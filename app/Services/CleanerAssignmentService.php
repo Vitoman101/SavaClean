@@ -116,21 +116,35 @@ class CleanerAssignmentService
                     ->whereTime('from_time', '<=', $bookingTime->format('H:i:s'))
                     ->whereTime('to_time', '>=', $bookingEndTime->format('H:i:s'));
             })
-            // Exclude cleaners who already have bookings at this time (with 1-hour buffer)
-            ->whereDoesntHave('assignedBookings', function ($query) use ($bookingDate, $bookingTime, $booking) {
+            // Exclude cleaners who already have bookings at this time (with smart 1-hour buffer)
+            ->whereDoesntHave('assignedBookings', function ($query) use ($bookingDate, $bookingTime, $booking, $dayOfWeek) {
                 $bookingEndTime = $bookingTime->copy()->addHours($booking->hours ?? 2);
                 
                 $query->where('date', $bookingDate->format('Y-m-d'))
                     ->where('status', '!=', 'cancelled')
                     ->where('status', '!=', 'completed')
-                    ->where(function ($q) use ($bookingTime, $bookingEndTime) {
-                        // Check for overlapping bookings with 1-hour buffer
-                        // New booking should not start within 1 hour after existing booking ends
-                        // New booking should not end within 1 hour before existing booking starts
-                        
-                        $q->where(function ($q1) use ($bookingTime, $bookingEndTime) {
-                            // Check for time conflicts with 1-hour buffer
-                            $this->addBufferTimeConflictCheck($q1, $bookingTime, $bookingEndTime);
+                    ->where(function ($q) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                        // Smart buffer logic: only apply buffer if existing job doesn't end at availability cutoff
+                        $q->where(function ($subQuery) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                            // Case 1: Direct time overlap (no buffer needed)
+                            $subQuery->where(function ($directOverlap) use ($bookingTime, $bookingEndTime) {
+                                $directOverlap->whereRaw('time < ?', [$bookingEndTime->format('H:i:s')])
+                                           ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$bookingTime->format('H:i:s')]);
+                            })
+                            // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
+                            ->orWhere(function ($bufferConflict) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
+                                $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
+                                              ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')])
+                                              // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
+                                              ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
+                                                  SELECT to_time 
+                                                  FROM cleaner_availabilities ca 
+                                                  WHERE ca.user_id = users.id 
+                                                  AND ca.day_of_week = ? 
+                                                  AND ca.is_available = true 
+                                                  LIMIT 1
+                                              )', [$dayOfWeek]);
+                            });
                         });
                     });
             })
@@ -205,36 +219,6 @@ class CleanerAssignmentService
         });
     }
 
-    /**
-     * Add buffer time conflict checking to query
-     * 
-     * Buffer Logic:
-     * - If existing job ends at 2 PM, cleaner can't start new job until 3 PM
-     * - If new job ends at 4 PM, cleaner can't have existing job starting until 5 PM
-     * 
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param Carbon $newBookingStart
-     * @param Carbon $newBookingEnd
-     */
-    private function addBufferTimeConflictCheck($query, Carbon $newBookingStart, Carbon $newBookingEnd): void
-    {
-        $bufferHours = self::BUFFER_TIME_HOURS;
-        
-        $query->where(function ($q) use ($newBookingStart, $newBookingEnd, $bufferHours) {
-            // Case 1: Existing booking ends + buffer time conflicts with new booking start
-            // If existing job ends at 2 PM (+ 1 hour buffer = 3 PM), new job can't start before 3 PM
-            $q->whereRaw(
-                'ADDTIME(time, SEC_TO_TIME((hours + ?) * 3600)) > ?', 
-                [$bufferHours, $newBookingStart->format('H:i:s')]
-            )
-            // Case 2: New booking end + buffer time conflicts with existing booking start  
-            // If new job ends at 4 PM (+ 1 hour buffer = 5 PM), existing job can't start before 5 PM
-            ->whereRaw(
-                'time < ?', 
-                [$newBookingEnd->addHours($bufferHours)->format('H:i:s')]
-            );
-        });
-    }
 
     /**
      * Notify all admins about unassigned booking via Telegram
@@ -270,17 +254,19 @@ class CleanerAssignmentService
      */
     private function buildAdminNotificationMessage(Booking $booking, string $reason): string
     {
+        $bookingDate = $booking->date instanceof Carbon ? $booking->date : Carbon::parse((string) $booking->date);
+        
         return "🚨 *URGENT: Unassigned Booking!*\n\n" .
                "⚠️ *Reason:* {$reason}\n\n" .
                "📋 *Booking Details:*\n" .
                "• ID: #{$booking->id}\n" .
                "• Customer: {$booking->name}\n" .
                "• Phone: {$booking->phone}\n" .
-               "• Date: {$booking->date->format('M j, Y')}\n" .
+               "• Date: {$bookingDate->format('M j, Y')}\n" .
                "• Time: {$booking->time}\n" .
                "• Service: {$booking->service_type_name}\n" .
                "• Attempts: {$booking->assignment_attempts}/{$booking->max_assignment_attempts}\n\n" .
-               "🔗 [View in Admin Panel](" . url('/admin/bookings/' . $booking->id . '/edit') . ")\n\n" .
+               "🔗 [View in Admin Panel](" . url("/admin/bookings/{$booking->id}/edit") . ")\n\n" .
                "⚡ *Action Required:* Please manually assign a cleaner or contact the customer immediately!";
     }
 }
