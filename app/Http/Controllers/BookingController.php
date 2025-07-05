@@ -250,8 +250,15 @@ class BookingController extends Controller
                 $endTime = $time->copy()->addHours($hours);
                 $query->where('day_of_week', $dayOfWeek)
                     ->where('is_available', true)
-                    ->whereTime('from_time', '<=', $time->format('H:i:s'))
-                    ->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                    ->whereTime('from_time', '<=', $time->format('H:i:s'));
+                    
+                // Handle jobs that don't span midnight (end time is after start time)
+                if ($endTime->format('H:i:s') >= $time->format('H:i:s')) {
+                    $query->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                } else {
+                    // Job spans midnight - cleaner must work until at least midnight (23:59:59)
+                    $query->whereTime('to_time', '>=', '23:59:59');
+                }
             })
             // Exclude cleaners who already have bookings at this time (with smart 1-hour buffer)
             ->whereDoesntHave('assignedBookings', function ($query) use ($date, $time, $hours, $dayOfWeek) {
@@ -271,7 +278,7 @@ class BookingController extends Controller
                             // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
                             ->orWhere(function ($bufferConflict) use ($time, $endTime, $dayOfWeek) {
                                 $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
-                                              ->whereRaw('time < ?', [$endTime->addHour()->format('H:i:s')])
+                                              ->whereRaw('time <= ?', [$endTime->format('H:i:s')])
                                               // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
                                               ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
                                                   SELECT to_time 

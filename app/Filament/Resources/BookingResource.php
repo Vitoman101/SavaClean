@@ -408,8 +408,22 @@ class BookingResource extends Resource
         $availableFrom = Carbon::parse($availability->from_time);
         $availableTo = Carbon::parse($availability->to_time);
 
-        if ($bookingTime->lt($availableFrom) || $bookingEndTime->gt($availableTo)) {
+        // Check if booking starts before availability window
+        if ($bookingTime->lt($availableFrom)) {
             return 'time_conflict';
+        }
+        
+        // Handle midnight spanning jobs
+        if ($bookingEndTime->format('H:i:s') >= $bookingTime->format('H:i:s')) {
+            // Normal job (doesn't span midnight)
+            if ($bookingEndTime->gt($availableTo)) {
+                return 'time_conflict';
+            }
+        } else {
+            // Job spans midnight - cleaner must work until at least 23:59:59
+            if ($availableTo->format('H:i:s') < '23:59:59') {
+                return 'time_conflict';
+            }
         }
 
         // Priority 4: Check for conflicting bookings with smart 1-hour buffer
@@ -429,7 +443,7 @@ class BookingResource extends Resource
                     // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
                     ->orWhere(function ($bufferConflict) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
                         $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
-                                      ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')])
+                                      ->whereRaw('time <= ?', [$bookingEndTime->format('H:i:s')])
                                       // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
                                       ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
                                           SELECT to_time 

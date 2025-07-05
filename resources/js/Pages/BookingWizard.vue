@@ -152,6 +152,13 @@
                                         <p v-if="form.errors.time" class="text-sm text-red-600 mt-1">
                                             {{ form.errors.time }}
                                         </p>
+                                        <p v-if="refreshingAfterConflict" class="text-sm text-blue-600 mt-1 flex items-center">
+                                            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            🔄 Refreshing availability - someone may have booked this time slot...
+                                        </p>
                                     </div>
 
                                     <!-- Hours Selector -->
@@ -161,13 +168,17 @@
                                             <button 
                                                 v-for="hour in [2, 3, 4, 5]" 
                                                 :key="hour"
-                                                @click="form.hours = hour"
+                                                @click="isHourAvailable(hour) ? form.hours = hour : null"
                                                 type="button"
+                                                :disabled="!isHourAvailable(hour)"
                                                 class="flex-1 px-4 py-2 rounded-xl font-medium transition-all"
-                                                :class="form.hours === hour 
-                                                    ? 'bg-gradient-to-r from-primary-500 to-secondary-300 text-white' 
-                                                    : 'border-2 border-secondary-300 text-primary-500 hover:bg-secondary-50'"
-                                            >
+                                                :class="[
+                                                    form.hours === hour 
+                                                        ? 'bg-gradient-to-r from-primary-500 to-secondary-300 text-white' 
+                                                        : isHourAvailable(hour)
+                                                            ? 'border-2 border-secondary-300 text-primary-500 hover:bg-secondary-50'
+                                                            : 'border-2 border-gray-200 text-gray-400 cursor-not-allowed'
+                                                ]"                                            >
                                                 {{ hour }}h
                                             </button>
                                         </div>
@@ -456,7 +467,7 @@
 
 <script setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import Checkbox from '@/Components/Checkbox.vue'
 
 // Props
@@ -501,7 +512,8 @@ const services = ref([
 const availableTimes = ref([
     '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM',
     '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM',
-    '4:00 PM', '5:00 PM'
+    '4:00 PM', '5:00 PM', '6:00 PM', '7:00 PM',
+    '8:00 PM'
 ])
 
 // Form data
@@ -511,7 +523,7 @@ const form = useForm({
     address: '',
     date: '',
     time: '',
-    hours: 3,
+    hours: 2,
     
     // Step 2: Service Type
     serviceType: '',
@@ -579,16 +591,39 @@ const isValidEmail = computed(() => {
 const isStep3Valid = computed(() => {
     return form.name && form.phone && form.email && isValidEmail.value
 })
-
 // Availability checking
 const timeSlotAvailability = ref({})
 const checkingAvailability = ref(false)
 const timeWasCleared = ref(false)
+const refreshingAfterConflict = ref(false)
+
+// All hour buttons are always clickable - let backend validation handle restrictions
+const isHourAvailable = computed(() => {
+    return (hour) => {
+        return true // All hours always clickable
+    }
+})
+
+// Client-side cache for availability data (5 minutes)
+const availabilityCache = new Map()
+const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes in milliseconds
 
 const checkAvailability = async () => {
     if (!form.date || !form.hours) return
     
+    // Create cache key
+    const cacheKey = `${form.date}_${form.hours}`
+    const now = Date.now()
+    
+    // Check if we have cached data that's still valid
+    const cached = availabilityCache.get(cacheKey)
+    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+        timeSlotAvailability.value = cached.data
+        return
+    }
+    
     checkingAvailability.value = true
+    
     try {
         const response = await fetch(`/api/availability?date=${form.date}&hours=${form.hours}`, {
             headers: {
@@ -600,6 +635,12 @@ const checkAvailability = async () => {
         const data = await response.json()
         if (data.success) {
             timeSlotAvailability.value = data.availability
+            
+            // Cache the result
+            availabilityCache.set(cacheKey, {
+                data: data.availability,
+                timestamp: now
+            })
         }
     } catch (error) {
         console.error('Error checking availability:', error)
@@ -607,6 +648,19 @@ const checkAvailability = async () => {
     } finally {
         checkingAvailability.value = false
     }
+}
+
+
+// Force fresh availability check (bypasses cache)
+const checkAvailabilityFresh = async () => {
+    if (!form.date || !form.hours) return
+    
+    // Clear cache for this combination to force fresh data
+    const cacheKey = `${form.date}_${form.hours}`
+    availabilityCache.delete(cacheKey)
+    
+    // Call regular availability check (will fetch fresh data since cache is cleared)
+    await checkAvailability()
 }
 
 // Watch for date or hours changes to update availability
@@ -633,7 +687,6 @@ watch(() => form.time, () => {
         timeWasCleared.value = false
     }
 })
-
 // Navigation methods
 const nextStep = () => {
     if (currentStep.value < totalSteps) {
@@ -661,6 +714,18 @@ const submitBooking = () => {
             // If there's a time slot or city error, scroll back to step 1
             if (errors.time || errors.city_id) {
                 currentStep.value = 1
+                
+                // Clear the selected time since it's likely no longer available
+                form.time = ''
+                
+                // Automatically refresh availability to show updated time slots
+                refreshingAfterConflict.value = true
+                
+                // Small delay to ensure DOM is updated, then fetch fresh availability
+                setTimeout(async () => {
+                    await checkAvailabilityFresh()
+                    refreshingAfterConflict.value = false
+                }, 500)
             }
         }
     })

@@ -113,8 +113,15 @@ class CleanerAssignmentService
                 $bookingEndTime = $bookingTime->copy()->addHours($booking->hours ?? 2);
                 $query->where('day_of_week', $dayOfWeek)
                     ->where('is_available', true)
-                    ->whereTime('from_time', '<=', $bookingTime->format('H:i:s'))
-                    ->whereTime('to_time', '>=', $bookingEndTime->format('H:i:s'));
+                    ->whereTime('from_time', '<=', $bookingTime->format('H:i:s'));
+                    
+                // Handle jobs that don't span midnight (end time is after start time)
+                if ($bookingEndTime->format('H:i:s') >= $bookingTime->format('H:i:s')) {
+                    $query->whereTime('to_time', '>=', $bookingEndTime->format('H:i:s'));
+                } else {
+                    // Job spans midnight - cleaner must work until at least midnight (23:59:59)
+                    $query->whereTime('to_time', '>=', '23:59:59');
+                }
             })
             // Exclude cleaners who already have bookings at this time (with smart 1-hour buffer)
             ->whereDoesntHave('assignedBookings', function ($query) use ($bookingDate, $bookingTime, $booking, $dayOfWeek) {
@@ -134,7 +141,7 @@ class CleanerAssignmentService
                             // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
                             ->orWhere(function ($bufferConflict) use ($bookingTime, $bookingEndTime, $dayOfWeek) {
                                 $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
-                                              ->whereRaw('time < ?', [$bookingEndTime->addHour()->format('H:i:s')])
+                                              ->whereRaw('time <= ?', [$bookingEndTime->format('H:i:s')])
                                               // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
                                               ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
                                                   SELECT to_time 

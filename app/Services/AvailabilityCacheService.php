@@ -55,18 +55,23 @@ class AvailabilityCacheService
      */
     public function invalidateAvailabilityCache(string $date): void
     {
-        // Remove all cached availability data for this date
-        $patterns = [
-            "cleaner_availability_{$date}_*",
-            "time_slot_availability_{$date}_*",
-            "available_cleaners_{$date}_*",
-        ];
-
-        foreach ($patterns as $pattern) {
-            // Get all cache keys matching pattern
-            $keys = Cache::getRedis()->keys($pattern);
-            if (!empty($keys)) {
-                Cache::getRedis()->del($keys);
+        // Generate all possible cache keys for this date and remove them
+        $hoursOptions = [2, 3, 4, 5]; // Supported hours in the app
+        
+        foreach ($hoursOptions as $hours) {
+            // Remove time slot availability cache
+            $timeSlotKey = "time_slot_availability_{$date}_{$hours}";
+            Cache::forget($timeSlotKey);
+            
+            // Remove cleaner availability cache
+            $cleanerKey = "cleaner_availability_{$date}_{$hours}";
+            Cache::forget($cleanerKey);
+            
+            // Remove available cleaners cache for all possible times
+            $times = ['8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM'];
+            foreach ($times as $time) {
+                $availableKey = "available_cleaners_{$date}_{$time}_{$hours}";
+                Cache::forget($availableKey);
             }
         }
     }
@@ -142,7 +147,8 @@ class AvailabilityCacheService
         $availableTimes = [
             '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM',
             '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM',
-            '4:00 PM', '5:00 PM'
+            '4:00 PM', '5:00 PM', '6:00 PM', '7:00 PM',
+            '8:00 PM'
         ];
 
         $availability = [];
@@ -158,41 +164,71 @@ class AvailabilityCacheService
                 ->whereHas('cleanerAvailabilities', function ($query) use ($dayOfWeek, $time, $endTime) {
                     $query->where('day_of_week', $dayOfWeek)
                         ->where('is_available', true)
-                        ->whereTime('from_time', '<=', $time->format('H:i:s'))
-                        ->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                        ->whereTime('from_time', '<=', $time->format('H:i:s'));
+                        
+                    // Handle jobs that don't span midnight (end time is after start time)
+                    if ($endTime->format('H:i:s') >= $time->format('H:i:s')) {
+                        $query->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                    } else {
+                        // Job spans midnight - cleaner must work until at least midnight (23:59:59)
+                        $query->whereTime('to_time', '>=', '23:59:59');
+                    }
                 })
-                ->whereDoesntHave('assignedBookings', function ($query) use ($date, $time, $hours, $dayOfWeek) {
+                ->where(function ($cleanerQuery) use ($date, $time, $hours, $dayOfWeek) {
                     $endTime = $time->copy()->addHours($hours);
                     
-                    $query->where('date', $date)
-                        ->where('status', '!=', 'cancelled')
-                        ->where('status', '!=', 'completed')
-                        ->where(function ($q) use ($time, $endTime, $dayOfWeek) {
-                            // Smart buffer logic: only apply buffer if existing job doesn't end at availability cutoff
-                            $q->where(function ($subQuery) use ($time, $endTime, $dayOfWeek) {
-                                // Case 1: Direct time overlap (no buffer needed)
-                                $subQuery->where(function ($directOverlap) use ($time, $endTime) {
+                    // First check: no assigned bookings for this cleaner at this time (including buffer)
+                    $cleanerQuery->whereDoesntHave('assignedBookings', function ($assignedQuery) use ($date, $time, $endTime, $dayOfWeek) {
+                        $assignedQuery->where('date', $date)
+                            ->whereNotIn('status', ['cancelled', 'completed'])
+                            ->where(function ($timeQuery) use ($time, $endTime, $dayOfWeek) {
+                                // Direct overlap check
+                                $timeQuery->where(function ($directOverlap) use ($time, $endTime) {
                                     $directOverlap->whereRaw('time < ?', [$endTime->format('H:i:s')])
-                                               ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$time->format('H:i:s')]);
+                                                 ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$time->format('H:i:s')]);
                                 })
-                                // Case 2: Buffer conflicts, but only if existing job doesn't end at availability cutoff
-                                ->orWhere(function ($bufferConflict) use ($time, $endTime, $dayOfWeek) {
-                                    $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
-                                                  ->whereRaw('time < ?', [$endTime->addHour()->format('H:i:s')])
-                                                  // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
-                                                  ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
-                                                      SELECT to_time 
-                                                      FROM cleaner_availabilities ca 
-                                                      WHERE ca.user_id = bookings.cleaner_id 
-                                                      AND ca.day_of_week = ? 
-                                                      AND ca.is_available = true 
-                                                      LIMIT 1
-                                                  )', [$dayOfWeek]);
+                                // Buffer overlap check - existing booking + 1 hour buffer blocks new booking
+                                // BUT only if existing booking doesn't end exactly at cleaner's availability cutoff
+                                ->orWhere(function ($bufferOverlap) use ($time, $endTime, $dayOfWeek) {
+                                    $bufferOverlap->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
+                                                 ->whereRaw('time <= ?', [$endTime->format('H:i:s')])
+                                                 // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
+                                                 ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
+                                                     SELECT to_time 
+                                                     FROM cleaner_availabilities ca 
+                                                     WHERE ca.user_id = bookings.cleaner_id 
+                                                     AND ca.day_of_week = ? 
+                                                     AND ca.is_available = true 
+                                                     LIMIT 1
+                                                 )', [$dayOfWeek]);
                                 });
                             });
-                        });
+                    });
                 })
                 ->count();
+            
+            // Additional check: if there are any pending/unassigned bookings for this exact time slot,
+            // reduce availability count since one cleaner will be needed for that booking
+            $conflictingUnassignedBookings = \App\Models\Booking::where('date', $date)
+                ->whereNull('cleaner_id') // Pending bookings with no cleaner assigned
+                ->whereNotIn('status', ['cancelled', 'completed'])
+                ->where(function ($timeQuery) use ($time, $endTime) {
+                    // Direct overlap check
+                    $timeQuery->where(function ($directOverlap) use ($time, $endTime) {
+                        $directOverlap->whereRaw('time < ?', [$endTime->format('H:i:s')])
+                                     ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$time->format('H:i:s')]);
+                    })
+                    // Buffer overlap check - existing booking + 1 hour buffer blocks new booking
+                    // For unassigned bookings, we apply buffer conservatively since we don't know which cleaner
+                    ->orWhere(function ($bufferOverlap) use ($time, $endTime) {
+                        $bufferOverlap->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
+                                     ->whereRaw('time <= ?', [$endTime->format('H:i:s')]);
+                    });
+                })
+                ->count();
+                
+            // Subtract conflicting unassigned bookings from available cleaners
+            $availableCleaners = max(0, $availableCleaners - $conflictingUnassignedBookings);
 
             $availability[$timeSlot] = $availableCleaners > 0;
         }
@@ -214,15 +250,21 @@ class AvailabilityCacheService
                 $endTime = $carbonTime->copy()->addHours($hours);
                 $query->where('day_of_week', $dayOfWeek)
                     ->where('is_available', true)
-                    ->whereTime('from_time', '<=', $carbonTime->format('H:i:s'))
-                    ->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                    ->whereTime('from_time', '<=', $carbonTime->format('H:i:s'));
+                    
+                // Handle jobs that don't span midnight (end time is after start time)
+                if ($endTime->format('H:i:s') >= $carbonTime->format('H:i:s')) {
+                    $query->whereTime('to_time', '>=', $endTime->format('H:i:s'));
+                } else {
+                    // Job spans midnight - cleaner must work until at least midnight (23:59:59)
+                    $query->whereTime('to_time', '>=', '23:59:59');
+                }
             })
             ->whereDoesntHave('assignedBookings', function ($query) use ($date, $carbonTime, $hours, $dayOfWeek) {
                 $endTime = $carbonTime->copy()->addHours($hours);
                 
                 $query->where('date', $date)
-                    ->where('status', '!=', 'cancelled')
-                    ->where('status', '!=', 'completed')
+                    ->whereNotIn('status', ['cancelled', 'completed'])
                     ->where(function ($q) use ($carbonTime, $endTime, $dayOfWeek) {
                         // Smart buffer logic implementation
                         $q->where(function ($subQuery) use ($carbonTime, $endTime, $dayOfWeek) {
@@ -232,7 +274,7 @@ class AvailabilityCacheService
                             })
                             ->orWhere(function ($bufferConflict) use ($carbonTime, $endTime, $dayOfWeek) {
                                 $bufferConflict->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$carbonTime->format('H:i:s')])
-                                              ->whereRaw('time < ?', [$endTime->addHour()->format('H:i:s')])
+                                              ->whereRaw('time <= ?', [$endTime->format('H:i:s')])
                                               ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
                                                   SELECT to_time 
                                                   FROM cleaner_availabilities ca 
