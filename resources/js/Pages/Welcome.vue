@@ -79,38 +79,94 @@
 
     <!-- Features Section -->
     <div class="container mx-auto px-6 py-16">
-      <div class="grid md:grid-cols-3 gap-8">
-        <!-- Feature 1 -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
-          <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-cyan-50 rounded-2xl flex items-center justify-center mb-6">
-            <span class="text-3xl">🏠</span>
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-primary-500 mb-4">Why Choose SavaClean?</h2>
+        <p class="text-xl text-slate-600 max-w-2xl mx-auto">Professional cleaning services designed specifically for your apartment lifestyle</p>
+      </div>
+      
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <!-- Left side: Features -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-6">
+          <!-- Feature 1 -->
+          <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-blue-100 to-cyan-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <span class="text-2xl">🏠</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-primary-500 mb-2">Apartment Specialists</h3>
+                <p class="text-slate-600 text-sm">
+                  Our team specializes in apartment cleaning, knowing exactly what your space needs.
+                </p>
+              </div>
+            </div>
           </div>
-          <h3 class="text-xl font-bold text-primary-500 mb-4">Apartment Specialists</h3>
-          <p class="text-slate-600">
-            Our team specializes in apartment cleaning, knowing exactly what your space needs for a perfect clean.
-          </p>
+
+          <!-- Feature 2 -->
+          <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-cyan-100 to-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <span class="text-2xl">📱</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-primary-500 mb-2">Easy Booking</h3>
+                <p class="text-slate-600 text-sm">
+                  Schedule your cleaning service in minutes. Choose your date, time, and needs.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-blue-100 to-cyan-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <span class="text-2xl">⭐</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-primary-500 mb-2">Quality Guaranteed</h3>
+                <p class="text-slate-600 text-sm">
+                  Not satisfied? We'll come back and make it right. Your happiness is our priority.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Feature 2 -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
-          <div class="w-16 h-16 bg-gradient-to-br from-cyan-100 to-blue-50 rounded-2xl flex items-center justify-center mb-6">
-            <span class="text-3xl">📱</span>
+        <!-- Right side: Cleaner Image with Text -->
+        <div class="flex flex-col items-center lg:items-end space-y-6">
+          <!-- Cleaner Image -->
+          <div class="relative">
+            <img 
+              src="/images/cleaner1.png" 
+              alt="Professional Cleaner" 
+              class="w-80 h-auto max-w-full drop-shadow-2xl"
+              onerror="this.style.display='none'"
+            >
+            <!-- Decorative background circle -->
+            <div class="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-primary-100 to-secondary-100 rounded-full opacity-20"></div>
           </div>
-          <h3 class="text-xl font-bold text-primary-500 mb-4">Easy Booking</h3>
-          <p class="text-slate-600">
-            Schedule your cleaning service in minutes. Choose your date, time, and specific cleaning needs.
-          </p>
-        </div>
-
-        <!-- Feature 3 -->
-        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-white/20">
-          <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-cyan-50 rounded-2xl flex items-center justify-center mb-6">
-            <span class="text-3xl">⭐</span>
+          
+          <!-- Text Card -->
+          <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/30 max-w-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-secondary-400 to-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                <span class="text-white text-lg">👋</span>
+              </div>
+              <div>
+                <h4 class="font-semibold text-primary-600 mb-2">Meet Our Professional Team</h4>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  "Hi! I'm one of SavaClean's certified cleaning professionals. We're trained, insured, and ready to make your home sparkle. Book with confidence!"
+                </p>
+                <div class="mt-3">
+                  <span class="inline-flex items-center gap-1 text-xs text-secondary-600 font-medium">
+                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    Available Today
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-          <h3 class="text-xl font-bold text-primary-500 mb-4">Quality Guaranteed</h3>
-          <p class="text-slate-600">
-            Not satisfied? We'll come back and make it right. Your happiness is our top priority.
-          </p>
         </div>
       </div>
     </div>
@@ -266,6 +322,20 @@ import { Head, Link } from '@inertiajs/vue3'
   bottom: 10%;
   right: 40%;
   animation: float-3 16s infinite reverse;
+}
+
+/* Cleaner image animation */
+.cleaner-float {
+  animation: gentle-float 6s ease-in-out infinite;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 /* Mobile responsiveness for bubbles */

@@ -159,8 +159,13 @@ class CleanerAssignmentService
             ->get();
 
         // Filter out cleaners who have already rejected this booking
-        return $cleaners->filter(function ($cleaner) use ($booking) {
+        $filteredCleaners = $cleaners->filter(function ($cleaner) use ($booking) {
             return !$booking->hasCleanerRejected($cleaner->id);
+        });
+
+        // Apply soft locking: exclude cleaners with pending assignments for this time slot
+        return $filteredCleaners->filter(function ($cleaner) use ($booking, $bookingDate, $bookingTime) {
+            return !$this->hasConflictingPendingAssignment($cleaner->id, $bookingDate, $bookingTime, $booking->hours ?? 2);
         });
     }
 
@@ -275,5 +280,34 @@ class CleanerAssignmentService
                "• Attempts: {$booking->assignment_attempts}/{$booking->max_assignment_attempts}\n\n" .
                "🔗 [View in Admin Panel](" . url("/admin/bookings/{$booking->id}/edit") . ")\n\n" .
                "⚡ *Action Required:* Please manually assign a cleaner or contact the customer immediately!";
+    }
+
+    /**
+     * Check if cleaner has conflicting pending assignments for the given time slot
+     */
+    private function hasConflictingPendingAssignment(int $cleanerId, Carbon $bookingDate, Carbon $bookingTime, int $hours): bool
+    {
+        $bookingEndTime = $bookingTime->copy()->addHours($hours);
+        
+        return BookingAssignment::where('cleaner_id', $cleanerId)
+            ->where('status', 'pending')
+            ->whereHas('booking', function ($query) use ($bookingDate, $bookingTime, $bookingEndTime) {
+                $query->where('date', $bookingDate->format('Y-m-d'))
+                    ->where('status', '!=', 'cancelled')
+                    ->where('status', '!=', 'completed')
+                    ->where(function ($timeQuery) use ($bookingTime, $bookingEndTime) {
+                        // Direct overlap check
+                        $timeQuery->where(function ($directOverlap) use ($bookingTime, $bookingEndTime) {
+                            $directOverlap->whereRaw('time < ?', [$bookingEndTime->format('H:i:s')])
+                                         ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$bookingTime->format('H:i:s')]);
+                        })
+                        // Buffer overlap check
+                        ->orWhere(function ($bufferOverlap) use ($bookingTime, $bookingEndTime) {
+                            $bufferOverlap->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$bookingTime->format('H:i:s')])
+                                         ->whereRaw('time <= ?', [$bookingEndTime->format('H:i:s')]);
+                        });
+                    });
+            })
+            ->exists();
     }
 }

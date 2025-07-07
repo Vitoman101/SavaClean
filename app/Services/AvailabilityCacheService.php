@@ -207,25 +207,8 @@ class AvailabilityCacheService
                 })
                 ->count();
             
-            // Additional check: if there are any pending/unassigned bookings for this exact time slot,
-            // reduce availability count since one cleaner will be needed for that booking
-            $conflictingUnassignedBookings = \App\Models\Booking::where('date', $date)
-                ->whereNull('cleaner_id') // Pending bookings with no cleaner assigned
-                ->whereNotIn('status', ['cancelled', 'completed'])
-                ->where(function ($timeQuery) use ($time, $endTime) {
-                    // Direct overlap check
-                    $timeQuery->where(function ($directOverlap) use ($time, $endTime) {
-                        $directOverlap->whereRaw('time < ?', [$endTime->format('H:i:s')])
-                                     ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$time->format('H:i:s')]);
-                    })
-                    // Buffer overlap check - existing booking + 1 hour buffer blocks new booking
-                    // For unassigned bookings, we apply buffer conservatively since we don't know which cleaner
-                    ->orWhere(function ($bufferOverlap) use ($time, $endTime) {
-                        $bufferOverlap->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
-                                     ->whereRaw('time <= ?', [$endTime->format('H:i:s')]);
-                    });
-                })
-                ->count();
+            // Apply soft locking by checking for pending unassigned bookings
+            $conflictingUnassignedBookings = $this->getPendingBookingConflicts($date, $time, $hours);
                 
             // Subtract conflicting unassigned bookings from available cleaners
             $availableCleaners = max(0, $availableCleaners - $conflictingUnassignedBookings);
@@ -305,6 +288,32 @@ class AvailabilityCacheService
             ->count();
 
         return $conflictCount > 0;
+    }
+
+    /**
+     * Get count of pending unassigned bookings that conflict with the given time slot
+     */
+    public function getPendingBookingConflicts(string $date, Carbon $time, int $hours): int
+    {
+        $endTime = $time->copy()->addHours($hours);
+        
+        return \App\Models\Booking::where('date', $date)
+            ->whereNull('cleaner_id') // Pending bookings with no cleaner assigned
+            ->whereNotIn('status', ['cancelled', 'completed'])
+            ->where(function ($timeQuery) use ($time, $endTime) {
+                // Direct overlap check
+                $timeQuery->where(function ($directOverlap) use ($time, $endTime) {
+                    $directOverlap->whereRaw('time < ?', [$endTime->format('H:i:s')])
+                                 ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) > ?', [$time->format('H:i:s')]);
+                })
+                // Buffer overlap check - existing booking + 1 hour buffer blocks new booking
+                // For unassigned bookings, we apply buffer conservatively since we don't know which cleaner
+                ->orWhere(function ($bufferOverlap) use ($time, $endTime) {
+                    $bufferOverlap->whereRaw('ADDTIME(time, SEC_TO_TIME((hours + 1) * 3600)) > ?', [$time->format('H:i:s')])
+                                 ->whereRaw('time <= ?', [$endTime->format('H:i:s')]);
+                });
+            })
+            ->count();
     }
 
     /**

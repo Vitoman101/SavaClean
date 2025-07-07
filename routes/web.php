@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('cleaner.only')->group(function () {
         Route::get('/cleaner/dashboard', [CleanerController::class, 'dashboard'])->name('cleaner.dashboard');
         Route::post('/cleaner/availability', [CleanerController::class, 'updateAvailability'])->name('cleaner.availability.update');
+        Route::get('/cleaner/assignments', [CleanerController::class, 'assignments'])->name('cleaner.assignments');
     });
 });
 
