@@ -57,9 +57,15 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
+        // Don't auto-login for clients - they need to verify email first
+        if ($user->role === 'client') {
+            return redirect(route('login'))
+                ->with('status', 'verification-link-sent');
+        }
+
+        // Auto-login for cleaners and admins (no email verification required)
         Auth::login($user);
 
-        // Redirect based on user role (though new users are always clients)
         if ($user->isAdmin()) {
             return redirect('/admin');
         }

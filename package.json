@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "serve": "php artisan serve --host=192.168.207.233 --port=8000",
+        "serve": "php artisan serve --host=192.168.1.190 --port=8000",
         "scheduler": "php artisan schedule:work",
         "queue": "php artisan queue:work",
         "start": "concurrently \"npm run serve\" \"npm run scheduler\" \"npm run queue\" \"npm run dev\"",

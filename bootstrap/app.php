@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'restrict.cleaners' => \App\Http\Middleware\RestrictCleaners::class,
             'cleaner.only' => \App\Http\Middleware\CleanerOnly::class,
+            'client.verified' => \App\Http\Middleware\EnsureClientEmailIsVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

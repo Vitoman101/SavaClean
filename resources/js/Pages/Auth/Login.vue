@@ -58,7 +58,12 @@ const submit = () => {
                     </div>
 
                     <!-- Status Message -->
-                    <div v-if="status" class="mb-4 p-3 bg-secondary-50 border border-secondary-300 rounded-lg text-sm font-medium text-primary-500">
+                    <div v-if="status === 'verification-link-sent'" class="mb-4 p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <p class="text-sm font-medium text-green-800">
+                            ✅ A verification email has been sent to your email address. Please check your inbox and click the verification link to continue.
+                        </p>
+                    </div>
+                    <div v-else-if="status" class="mb-4 p-3 bg-secondary-50 border border-secondary-300 rounded-lg text-sm font-medium text-primary-500">
                         {{ status }}
                     </div>
 

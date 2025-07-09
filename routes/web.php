@@ -11,7 +11,7 @@ Route::get('/', fn () => Inertia::render('Welcome'));
 
 Route::middleware('auth')->group(function () {
     // Client-only routes (restricted from cleaners)
-    Route::middleware('restrict.cleaners')->group(function () {
+    Route::middleware(['restrict.cleaners', 'client.verified'])->group(function () {
         Route::get('/dashboard', function () {
             $recentBookings = App\Models\Booking::where('user_id', auth()->id())
                 ->orderBy('created_at', 'desc')
