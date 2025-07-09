@@ -24,5 +24,8 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }
+
+        // Register observers
+        \App\Models\Booking::observe(\App\Observers\BookingObserver::class);
     }
 }

@@ -138,4 +138,9 @@ class Booking extends Model
     {
         $this->increment('assignment_attempts');
     }
+
+    public function commissionRecord(): HasOne
+    {
+        return $this->hasOne(CommissionRecord::class);
+    }
 }

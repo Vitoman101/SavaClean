@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingConfirmationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CleanerController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProfileController;
 use Inertia\Inertia;
 
@@ -76,6 +77,11 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::get('/confirm-booking/{token}', [BookingConfirmationController::class, 'confirm'])->name('booking.confirm');
     Route::get('/reject-booking/{token}', [BookingConfirmationController::class, 'reject'])->name('booking.reject');
 });
+
+// Invoice viewing with signed URLs (no auth required)
+Route::get('/invoice/{invoice}', [InvoiceController::class, 'view'])
+    ->name('invoice.view')
+    ->middleware('signed');
 
 // Telegram webhook (silent bot - no responses)
 Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handle']);

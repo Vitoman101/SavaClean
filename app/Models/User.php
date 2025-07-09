@@ -136,4 +136,14 @@ class User extends Authenticatable implements FilamentUser
         return $this->first_name . ' ' . $this->last_name;
     }
 
+    public function commissionRecords(): HasMany
+    {
+        return $this->hasMany(CommissionRecord::class, 'cleaner_id');
+    }
+
+    public function monthlyInvoices(): HasMany
+    {
+        return $this->hasMany(MonthlyInvoice::class, 'cleaner_id');
+    }
+
 }
