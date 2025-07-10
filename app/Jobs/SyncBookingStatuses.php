@@ -41,7 +41,7 @@ class SyncBookingStatuses implements ShouldQueue
         // Check bookings with accepted assignments but wrong status
         $acceptedAssignments = BookingAssignment::where('status', 'accepted')
             ->whereHas('booking', function ($query) {
-                $query->where('status', '!=', 'confirmed');
+                $query->whereNotIn('status', ['confirmed', 'in_progress', 'completed']);
             })
             ->with('booking')
             ->get();

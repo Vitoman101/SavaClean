@@ -14,13 +14,13 @@ class RevenueStatsWidget extends BaseWidget
         // Calculate revenue metrics
         $totalRevenue = Booking::where('status', 'completed')->sum('total_price');
         $monthlyRevenue = Booking::where('status', 'completed')
-            ->whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
+            ->whereMonth('date', Carbon::now()->month)
+            ->whereYear('date', Carbon::now()->year)
             ->sum('total_price');
         
         $lastMonthRevenue = Booking::where('status', 'completed')
-            ->whereMonth('created_at', Carbon::now()->subMonth()->month)
-            ->whereYear('created_at', Carbon::now()->subMonth()->year)
+            ->whereMonth('date', Carbon::now()->subMonth()->month)
+            ->whereYear('date', Carbon::now()->subMonth()->year)
             ->sum('total_price');
             
         $revenueChange = $lastMonthRevenue > 0 

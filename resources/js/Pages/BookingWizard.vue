@@ -46,13 +46,9 @@
                     </ul>
 
                     <!-- Wizard Container -->
-                    <div class="relative overflow-hidden flex-1 flex flex-col min-h-0">
-                        <div 
-                            class="flex h-full"
-                            :style="{ transform: `translateX(-${(currentStep - 1) * 100}%)` }"
-                        >
-                            <!-- Step 1: Location & Time -->
-                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                    <div class="relative flex-1 flex flex-col min-h-0">
+                        <!-- Step 1: Location & Time -->
+                        <div v-show="currentStep === 1" :inert="currentStep !== 1" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
                                         <h3 class="text-lg font-semibold text-primary">Where and When?</h3>
@@ -199,10 +195,10 @@
                                         </svg>
                                     </button>
                                 </div>
-                            </div>
+                        </div>
 
-                            <!-- Step 2: Service Type -->
-                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                        <!-- Step 2: Service Type -->
+                        <div v-show="currentStep === 2" :inert="currentStep !== 2" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
                                         <h3 class="text-lg font-semibold text-primary">Choose Your Service</h3>
@@ -262,10 +258,10 @@
                                         </svg>
                                     </button>
                                 </div>
-                            </div>
+                        </div>
 
-                            <!-- Step 3: Customer Details -->
-                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                        <!-- Step 3: Customer Details -->
+                        <div v-show="currentStep === 3" :inert="currentStep !== 3" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
                                         <h3 class="text-lg font-semibold text-primary">Your Information</h3>
@@ -351,10 +347,10 @@
                                         </svg>
                                     </button>
                                 </div>
-                            </div>
+                        </div>
 
-                            <!-- Step 4: Confirmation -->
-                            <div class="w-full flex-shrink-0 flex flex-col min-h-full">
+                        <!-- Step 4: Confirmation -->
+                        <div v-show="currentStep === 4" :inert="currentStep !== 4" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
                                         <h3 class="text-lg font-semibold text-primary">Booking Summary</h3>
@@ -416,13 +412,17 @@
 
                                     <!-- Terms Checkbox -->
                                     <div class="form-control">
-                                        <label class="label cursor-pointer justify-start gap-3">
-                                            <Checkbox 
-                                                id="terms"
-                                                v-model:checked="form.termsAccepted" 
-                                                class="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-0 focus:ring-offset-0"
-                                            />
-                                            <span class="label-text">I agree to the terms of service and cancellation policy</span>
+                                        <label class="cursor-pointer flex items-center gap-3">
+                                            <div class="flex-shrink-0">
+                                                <Checkbox 
+                                                    id="terms"
+                                                    v-model:checked="form.termsAccepted" 
+                                                    class="w-5 h-5 rounded border-gray-300 text-primary-500 focus:ring-0 focus:ring-offset-0"
+                                                />
+                                            </div>
+                                            <div class="flex-1">
+                                                <span class="label-text text-sm leading-relaxed">I agree to the terms of service and cancellation policy</span>
+                                            </div>
                                         </label>
                                     </div>
                                 </div>
@@ -456,7 +456,6 @@
                                         </span>
                                     </button>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -572,6 +571,17 @@ const isStep1Valid = computed(() => {
     // If fields are not valid, return false
     if (!fieldsValid) return false
     
+    // Check if the selected date is within valid range (between minDate and maxDate)
+    if (form.date) {
+        const selectedDate = new Date(form.date)
+        const minDateObj = new Date(minDate.value)
+        const maxDateObj = new Date(maxDate.value)
+        
+        if (selectedDate < minDateObj || selectedDate > maxDateObj) {
+            return false
+        }
+    }
+    
     // If we have availability data, check if selected time is available
     if (Object.keys(timeSlotAvailability.value).length > 0) {
         // Check if the selected time slot is available (true) or unavailable (false)
@@ -591,6 +601,7 @@ const isValidEmail = computed(() => {
 const isStep3Valid = computed(() => {
     return form.name && form.phone && form.email && isValidEmail.value
 })
+
 // Availability checking
 const timeSlotAvailability = ref({})
 const checkingAvailability = ref(false)
@@ -687,18 +698,6 @@ watch(() => form.time, () => {
         timeWasCleared.value = false
     }
 })
-// Navigation methods
-const nextStep = () => {
-    if (currentStep.value < totalSteps) {
-        currentStep.value++
-    }
-}
-
-const prevStep = () => {
-    if (currentStep.value > 1) {
-        currentStep.value--
-    }
-}
 
 // Date formatting
 const formatDate = (date) => {
@@ -745,6 +744,29 @@ const handlePhoneInput = (event) => {
     const allowedChars = /[0-9\s\-\(\)\+]/g
     const cleaned = event.target.value.match(allowedChars)
     form.phone = cleaned ? cleaned.join('') : ''
+}
+
+// Controlled step navigation with validation
+const nextStep = () => {
+    if (currentStep.value === 1 && !isStep1Valid.value) {
+        return // Block navigation if step 1 is invalid
+    }
+    if (currentStep.value === 2 && !form.serviceType) {
+        return // Block navigation if no service selected
+    }
+    if (currentStep.value === 3 && !isStep3Valid.value) {
+        return // Block navigation if step 3 is invalid
+    }
+    
+    if (currentStep.value < totalSteps) {
+        currentStep.value++
+    }
+}
+
+const prevStep = () => {
+    if (currentStep.value > 1) {
+        currentStep.value--
+    }
 }
 </script>
 
@@ -842,4 +864,5 @@ const handlePhoneInput = (event) => {
 .ring-primary {
     --tw-ring-color: #004AAD !important;
 }
+
 </style>

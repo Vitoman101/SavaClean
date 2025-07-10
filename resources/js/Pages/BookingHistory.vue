@@ -92,7 +92,11 @@
                         
                         <!-- Empty State -->
                         <div v-if="bookings.length === 0" class="text-center py-12">
-                            <div class="text-6xl mb-4">📅</div>
+                            <div class="text-6xl mb-4">
+                                <svg class="w-16 h-16 mx-auto text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
                             <h3 class="text-xl font-semibold text-primary mb-2">No bookings yet</h3>
                             <p class="text-slate-600 mb-4">Start by booking your first cleaning service</p>
                             <Link href="/booking" class="btn btn-primary">Book Now</Link>
@@ -138,7 +142,11 @@
         <dialog id="booking_modal" class="modal">
             <div class="modal-box max-w-2xl">
                 <form method="dialog">
-                    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-gray-400 hover:text-gray-600">✕</button>
+                    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-gray-400 hover:text-gray-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </form>
                 
                 <h3 class="font-bold text-lg text-primary mb-4">Booking Details</h3>
@@ -276,20 +284,20 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">🎉 Booking Submitted Successfully!</h3>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Booking Submitted Successfully!</h3>
                 </div>
 
                 <!-- Content -->
                 <div class="text-center mb-6">
                     <p class="text-gray-600 mb-4">{{ modalData?.message }}</p>
                     <div v-if="modalData?.cleaner_assigned" class="p-3 bg-green-50 rounded-lg mb-4">
-                        <p class="text-sm text-green-700">✅ A cleaner has been assigned and will confirm shortly!</p>
+                        <p class="text-sm text-green-700">A cleaner has been assigned and will confirm shortly!</p>
                     </div>
                     
                     <div v-else class="p-3 bg-blue-50 rounded-lg mb-4">
-                        <p class="text-sm text-blue-700">🔍 We're finding the best cleaner for you.</p>
-                        <p class="text-xs text-blue-600 mt-1">📱 You'll be notified when a cleaner accepts your job.</p>
-                        <p class="text-xs text-blue-600">⏰ This usually takes 5-15 minutes.</p>
+                        <p class="text-sm text-blue-700">We're finding the best cleaner for you.</p>
+                        <p class="text-xs text-blue-600 mt-1">You'll be notified when a cleaner accepts your job.</p>
+                        <p class="text-xs text-blue-600">This usually takes 5-15 minutes.</p>
                     </div>
                 </div>
 
