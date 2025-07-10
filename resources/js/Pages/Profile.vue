@@ -74,6 +74,8 @@
                                             v-model="profileForm.first_name"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
                                             :class="{ 'border-red-300': profileForm.errors.first_name }"
+                                            @input="handleNameInput($event, 'first_name')"
+                                            placeholder="John"
                                         />
                                         <span v-if="profileForm.errors.first_name" class="text-error text-sm mt-1">
                                             {{ profileForm.errors.first_name }}
@@ -89,6 +91,8 @@
                                             v-model="profileForm.last_name"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
                                             :class="{ 'border-red-300': profileForm.errors.last_name }"
+                                            @input="handleNameInput($event, 'last_name')"
+                                            placeholder="Doe"
                                         />
                                     </div>
                                     
@@ -113,6 +117,8 @@
                                             v-model="profileForm.phone"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
                                             :class="{ 'border-red-300': profileForm.errors.phone }"
+                                            @input="handlePhoneInput($event)"
+                                            placeholder="+1 (555) 123-4567"
                                         />
                                     </div>
                                     
@@ -147,6 +153,8 @@
                                             type="text" 
                                             v-model="profileForm.zip_code"
                                             class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all"
+                                            @input="handleZipCodeInput($event)"
+                                            placeholder="12345"
                                         />
                                     </div>
                                 </div>
@@ -340,6 +348,33 @@ const updatePassword = () => {
             showAlertMessage('Error updating password', 'error')
         }
     })
+}
+
+const handleNameInput = (event, fieldName) => {
+    const value = event.target.value
+    const filteredValue = value.replace(/[0-9]/g, '')
+    profileForm[fieldName] = filteredValue
+    if (filteredValue !== value) {
+        event.target.value = filteredValue
+    }
+}
+
+const handlePhoneInput = (event) => {
+    const value = event.target.value
+    const filteredValue = value.replace(/[^0-9+\-\s\(\)]/g, '')
+    profileForm.phone = filteredValue
+    if (filteredValue !== value) {
+        event.target.value = filteredValue
+    }
+}
+
+const handleZipCodeInput = (event) => {
+    const value = event.target.value
+    const filteredValue = value.replace(/[^0-9]/g, '')
+    profileForm.zip_code = filteredValue
+    if (filteredValue !== value) {
+        event.target.value = filteredValue
+    }
 }
 
 const handleLogout = () => {

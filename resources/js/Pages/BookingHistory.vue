@@ -34,11 +34,11 @@
                             <!-- Table Header -->
                             <thead>
                                 <tr>
-                                    <th class="w-16 sm:w-auto">ID</th>
+                                    <th class="w-12 sm:w-auto">ID</th>
                                     <th>Service</th>
                                     <th class="hidden sm:table-cell">Date & Time</th>
                                     <th class="hidden lg:table-cell">Duration</th>
-                                    <th>Status</th>
+                                    <th class="w-20 sm:w-auto">Status</th>
                                     <th class="hidden sm:table-cell">Total</th>
                                 </tr>
                             </thead>
@@ -51,7 +51,7 @@
                                     class="hover:bg-base-200/50 cursor-pointer transition-colors"
                                     @click="viewBookingDetails(booking)"
                                 >
-                                    <td class="w-16 sm:w-auto">
+                                    <td class="w-12 sm:w-auto">
                                         <div class="font-mono text-xs sm:text-sm">{{ booking.id }}</div>
                                     </td>
                                     <td>
@@ -71,8 +71,8 @@
                                     <td class="hidden lg:table-cell">
                                         <span class="badge badge-outline">{{ booking.hours }}h</span>
                                     </td>
-                                    <td>
-                                        <div class="badge badge-sm sm:badge-md" :class="{
+                                    <td class="w-20 sm:w-auto">
+                                        <div class="badge badge-sm sm:badge-md text-xs" :class="{
                                             'badge-success': booking.status === 'Completed',
                                             'badge-warning': booking.status === 'Pending' || booking.status === 'Finding Cleaner',
                                             'badge-primary': booking.status === 'Cleaner Assigned',
@@ -80,7 +80,7 @@
                                             'badge-error': booking.status === 'Cancelled'
                                         }">
                                             <span class="hidden sm:inline">{{ booking.status }}</span>
-                                            <span class="sm:hidden">{{ booking.status.substring(0, 4) }}</span>
+                                            <span class="sm:hidden truncate">{{ booking.status }}</span>
                                         </div>
                                     </td>
                                     <td class="hidden sm:table-cell">

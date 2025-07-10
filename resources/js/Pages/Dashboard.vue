@@ -36,24 +36,6 @@
                         additional-classes="hover:bg-primary/5"
                         @click="handleScheduleClick"
                     />
-
-                    <!-- Recurring Cleaning -->
-                    <CardButton 
-                        title="Recurring Cleaning" 
-                        subtitle="Set up regular cleaning schedule"
-                        icon="🔄"
-                        additional-classes="hover:bg-secondary/5"
-                        @click="handleRecurringClick"
-                    />
-
-                    <!-- Air Condition Cleaning -->
-                    <CardButton 
-                        title="AC Cleaning Service" 
-                        subtitle="Professional air conditioner cleaning"
-                        icon="❄️"
-                        additional-classes="hover:bg-accent/5"
-                        @click="handleACClick"
-                    />
                 </div>
 
                 <!-- Recent Activity -->
@@ -136,16 +118,6 @@ const recentActivity = computed(() => {
 // Service click handlers
 const handleScheduleClick = () => {
     window.location.href = '/booking'
-}
-
-const handleRecurringClick = () => {
-    console.log('Recurring Cleaning clicked!')
-    // Navigate to recurring setup page
-}
-
-const handleACClick = () => {
-    console.log('AC Cleaning clicked!')
-    // Navigate to AC service page
 }
 
 </script>
