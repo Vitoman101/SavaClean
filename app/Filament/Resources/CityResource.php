@@ -165,11 +165,21 @@ class CityResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->after(function () {
+                        // Clear cache after deleting a city
+                        \Illuminate\Support\Facades\Cache::forget('cities_active');
+                        \Illuminate\Support\Facades\Cache::forget('cities_availability');
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->after(function () {
+                            // Clear cache after bulk deleting cities
+                            \Illuminate\Support\Facades\Cache::forget('cities_active');
+                            \Illuminate\Support\Facades\Cache::forget('cities_availability');
+                        }),
                 ]),
             ])
             ->defaultSort('sort_order', 'asc')

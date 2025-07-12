@@ -79,8 +79,8 @@ class CleanerController extends Controller
             'availability' => 'required|array',
             'availability.*' => 'required|array',
             'availability.*.available' => 'required|boolean',
-            'availability.*.from' => 'required_if:availability.*.available,true|string',
-            'availability.*.to' => 'required_if:availability.*.available,true|string',
+            'availability.*.from' => 'required_if:availability.*.available,true|nullable|string',
+            'availability.*.to' => 'required_if:availability.*.available,true|nullable|string',
         ]);
 
         $weekDays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];

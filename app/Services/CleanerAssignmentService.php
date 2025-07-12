@@ -184,6 +184,14 @@ class CleanerAssignmentService
      */
     public function reassignBooking(Booking $booking, User $excludeCleaner): ?BookingAssignment
     {
+        // Check if max attempts reached
+        if ($booking->hasReachedMaxAttempts()) {
+            Log::warning("Booking #{$booking->id} has reached max assignment attempts ({$booking->assignment_attempts}/{$booking->max_assignment_attempts})");
+            $booking->update(['status' => 'pending_assignment']);
+            $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached after multiple cleaners did not respond');
+            return null;
+        }
+
         // Get available cleaners excluding the one who rejected
         $availableCleaners = $this->getAvailableCleaners($booking)
             ->reject(function ($cleaner) use ($excludeCleaner) {
@@ -213,6 +221,9 @@ class CleanerAssignmentService
         
         // Create new assignment
         return DB::transaction(function () use ($booking, $selectedCleaner) {
+            // Increment assignment attempts
+            $booking->incrementAssignmentAttempts();
+
             $assignment = BookingAssignment::create([
                 'booking_id' => $booking->id,
                 'cleaner_id' => $selectedCleaner->id,
