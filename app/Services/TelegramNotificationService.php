@@ -89,11 +89,9 @@ class TelegramNotificationService
                "⏱️ *Duration:* {$booking->hours} hours\n" .
                "📍 *Address:* {$booking->address}\n" .
                "💰 *Payment:* \${$booking->total_price}\n\n" .
-               "👤 *Customer:* {$booking->name}\n" .
-               "📞 *Phone:* {$booking->phone}\n\n" .
                ($booking->instructions ? "📝 *Instructions:* {$booking->instructions}\n\n" : "") .
                "Please respond within 15 minutes:\n\n" .
-               "✅ [ACCEPT JOB]({$confirmUrl})\n" .
+               "✅ [ACCEPT JOB]({$confirmUrl})\n\n" .
                "❌ [REJECT JOB]({$rejectUrl})\n\n" .
                "_This link expires in 15 minutes_";
     }
@@ -151,7 +149,7 @@ class TelegramNotificationService
                    "⏰ *Time:* {$booking->time}\n" .
                    "📍 *Location:* {$booking->address}\n\n" .
                    "Please respond now:\n\n" .
-                   "✅ [ACCEPT JOB]({$confirmUrl})\n" .
+                   "✅ [ACCEPT JOB]({$confirmUrl})\n\n" .
                    "❌ [REJECT JOB]({$rejectUrl})\n\n" .
                    "_Expires in " . \Carbon\Carbon::parse($assignment->token_expires_at)->diffForHumans() . "_";
 
@@ -164,8 +162,6 @@ class TelegramNotificationService
      */
     private function getChatIdByPhone(string $phone): ?string
     {
-        // Note: $phone parameter is kept for future enhancement but currently not used for matching
-        // We simply find the newest chat ID that hasn't been assigned yet
         try {
             // Get recent updates from Telegram
             $response = Http::get("{$this->baseUrl}/getUpdates", [
@@ -190,13 +186,8 @@ class TelegramNotificationService
                     
                     // Check if this looks like a new user starting the bot
                     if ($chatId && ($messageText === '/start' || strtolower($messageText) === 'hello')) {
-                        // Check if we already have this chat ID in our database
-                        $existingUser = \App\Models\User::where('telegram_phone', $chatId)->first();
-                        
-                        if (!$existingUser) {
-                            Log::info("Found potential new chat ID: {$chatId} for user: {$firstName}");
-                            return (string) $chatId;
-                        }
+                        Log::info("Found potential new chat ID: {$chatId} for user: {$firstName}");
+                        return (string) $chatId;
                     }
                 }
             }

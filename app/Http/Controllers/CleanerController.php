@@ -30,8 +30,8 @@ class CleanerController extends Controller
             if (isset($availabilities[$day])) {
                 $formattedAvailabilities[$day] = [
                     'available' => $availabilities[$day]->is_available,
-                    'from' => $availabilities[$day]->from_time ? $availabilities[$day]->from_time->format('H:i') : '09:00',
-                    'to' => $availabilities[$day]->to_time ? $availabilities[$day]->to_time->format('H:i') : '17:00',
+                    'from' => $availabilities[$day]->from_time ? substr($availabilities[$day]->from_time, 0, 5) : '09:00',
+                    'to' => $availabilities[$day]->to_time ? substr($availabilities[$day]->to_time, 0, 5) : '17:00',
                 ];
             } else {
                 $formattedAvailabilities[$day] = [
@@ -123,6 +123,7 @@ class CleanerController extends Controller
                 $query->with('city');
             }])
             ->whereHas('booking') // Ensure booking exists
+            ->whereNotIn('status', ['rejected', 'expired', 'pending'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($assignment) {

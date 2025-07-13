@@ -16,8 +16,6 @@ class CleanerAvailability extends Model
     ];
 
     protected $casts = [
-        'from_time' => 'datetime:H:i',
-        'to_time' => 'datetime:H:i',
         'is_available' => 'boolean',
     ];
 
