@@ -33,14 +33,17 @@
       <div class="container mx-auto px-6">
         <div class="text-center max-w-4xl mx-auto">
           <h1 class="text-6xl font-bold text-primary-500 mb-6 animate-fade-in">
-            Your Home Deserves 
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300">
-              Professional Care
+              Tap, Schedule, Sparkle
+            </span>
+            <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300">
+              and that's it!
             </span>
           </h1>
           <p class="text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Book trusted cleaning professionals for your apartment. Sparkling clean results, every time. 
-            Schedule your service in just a few clicks.
+            Choose your service, pick your time, and let our professionals handle the rest. 
+            Quality cleaning at your fingertips.
           </p>
           
           <!-- CTA Buttons -->
@@ -57,19 +60,15 @@
           <div class="flex flex-wrap justify-center items-center gap-8 text-slate-500">
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Licensed & Insured</span>
+              <span>Hassle Free</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Background Checked</span>
+              <span>Flexible</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Same Day Service</span>
-            </div>
-            <div class="flex items-center space-x-2">
-              <span class="text-secondary-300">✓</span>
-              <span>100% Satisfaction</span>
+              <span>Affordable</span>
             </div>
           </div>
         </div>
@@ -165,6 +164,87 @@
                   </span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAFWA Values Section -->
+    <div class="relative bg-gradient-to-br from-slate-50 via-primary-50/30 to-secondary-50/30 py-20">
+      
+      <div class="container mx-auto px-6 relative z-10">
+        <div class="text-center mb-16">
+          <h2 class="text-5xl font-bold text-primary-500 mb-6">Our Core Values</h2>
+          <p class="text-xl text-slate-600 max-w-3xl mx-auto mb-6">
+            At SavaClean, our values aren't just words – they're the foundation of everything we do
+          </p>
+          <div class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300 tracking-wider mb-4">
+            SAFWA
+          </div>
+          <div class="max-w-2xl mx-auto">
+            <p class="text-base text-slate-500 italic mb-2">
+              "Safwa" (صفوة) is an Arabic word meaning "the chosen ones" or "the elite"
+            </p>
+            <p class="text-sm text-slate-600">
+              Our name reflects our commitment to being the chosen cleaning service that delivers elite-level quality and care
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 max-w-7xl mx-auto">
+          <!-- Success -->
+          <div class="value-card value-card-delay-1">
+            <div class="value-card-inner">
+              <div class="value-letter">S</div>
+              <h3 class="value-title">Success</h3>
+              <p class="value-description">
+                We measure our success by your satisfaction and the quality of our service delivery
+              </p>
+            </div>
+          </div>
+
+          <!-- Adaptability -->
+          <div class="value-card value-card-delay-2">
+            <div class="value-card-inner">
+              <div class="value-letter">A</div>
+              <h3 class="value-title">Adaptability</h3>
+              <p class="value-description">
+                Flexible solutions that adapt to your unique needs and changing requirements
+              </p>
+            </div>
+          </div>
+
+          <!-- Family -->
+          <div class="value-card value-card-delay-3">
+            <div class="value-card-inner">
+              <div class="value-letter">F</div>
+              <h3 class="value-title">Family</h3>
+              <p class="value-description">
+                Treating your home like our own and your family like part of ours
+              </p>
+            </div>
+          </div>
+
+          <!-- Worthy -->
+          <div class="value-card value-card-delay-4">
+            <div class="value-card-inner">
+              <div class="value-letter">W</div>
+              <h3 class="value-title">Worthy</h3>
+              <p class="value-description">
+                Earning your trust through consistent, reliable, and professional service
+              </p>
+            </div>
+          </div>
+
+          <!-- Abundance -->
+          <div class="value-card value-card-delay-5">
+            <div class="value-card-inner">
+              <div class="value-letter">A</div>
+              <h3 class="value-title">Abundance</h3>
+              <p class="value-description">
+                Creating abundance in your life by giving you time to focus on what matters most
+              </p>
             </div>
           </div>
         </div>
@@ -347,4 +427,98 @@ import { Head, Link } from '@inertiajs/vue3'
   .bubble-5 { width: 70px; height: 70px; }
   .bubble-6 { width: 50px; height: 50px; }
 }
+
+/* SAFWA Values Section Styles */
+.value-card {
+  @apply transform transition-all duration-700 ease-out;
+  @apply opacity-0 translate-y-8;
+  animation: slideInValue 0.8s ease-out forwards;
+}
+
+.value-card-delay-1 { animation-delay: 0.1s; }
+.value-card-delay-2 { animation-delay: 0.2s; }
+.value-card-delay-3 { animation-delay: 0.3s; }
+.value-card-delay-4 { animation-delay: 0.4s; }
+.value-card-delay-5 { animation-delay: 0.5s; }
+
+.value-card-inner {
+  @apply relative bg-white/80 backdrop-blur-sm rounded-2xl p-6 h-full;
+  @apply border border-white/20 shadow-lg;
+  @apply transition-all duration-500 ease-out;
+  @apply hover:transform hover:scale-105 hover:shadow-2xl;
+  @apply hover:bg-white/90;
+  overflow: hidden;
+}
+
+.value-card-inner::before {
+  content: '';
+  @apply absolute inset-0 opacity-0 transition-opacity duration-500;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.1) 0%, 
+    rgba(34, 197, 194, 0.1) 50%, 
+    rgba(0, 74, 173, 0.1) 100%);
+  border-radius: inherit;
+}
+
+.value-card:hover .value-card-inner::before {
+  @apply opacity-100;
+}
+
+.value-letter {
+  @apply text-4xl font-bold text-transparent bg-clip-text;
+  @apply bg-gradient-to-r from-primary-500 to-secondary-300;
+  @apply mb-3 transition-all duration-300;
+  font-family: 'Arial Black', sans-serif;
+}
+
+.value-card:hover .value-letter {
+  @apply transform scale-110;
+}
+
+
+.value-title {
+  @apply text-xl font-bold text-primary-500 mb-3;
+  @apply transition-colors duration-300;
+}
+
+.value-card:hover .value-title {
+  @apply text-secondary-400;
+}
+
+.value-description {
+  @apply text-sm text-slate-600 leading-relaxed;
+  @apply transition-colors duration-300;
+}
+
+.value-card:hover .value-description {
+  @apply text-slate-700;
+}
+
+@keyframes slideInValue {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsiveness for values section */
+@media (max-width: 1024px) {
+  .value-card-inner {
+    @apply p-5;
+  }
+  
+  .value-letter {
+    @apply text-3xl;
+  }
+  
+  
+  .value-title {
+    @apply text-lg;
+  }
+  
+  .value-description {
+    @apply text-xs;
+  }
+}
+
 </style>
