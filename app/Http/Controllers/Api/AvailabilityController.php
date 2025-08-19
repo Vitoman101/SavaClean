@@ -26,14 +26,16 @@ class AvailabilityController extends Controller
     {
         $request->validate([
             'date' => 'required|date|after:today|before_or_equal:' . now()->addMonth()->format('Y-m-d'),
-            'hours' => 'integer|min:2|max:8'
+            'hours' => 'integer|min:2|max:8',
+            'city_id' => 'required|exists:cities,id'
         ]);
 
         $date = $request->date;
         $hours = $request->get('hours', 3); // Default to 3 hours
+        $cityId = $request->city_id;
 
-        // Use cached availability
-        $availability = $this->cacheService->getTimeSlotAvailability($date, $hours);
+        // Use cached availability with city filtering
+        $availability = $this->cacheService->getTimeSlotAvailability($date, $hours, $cityId);
 
         return response()->json([
             'success' => true,

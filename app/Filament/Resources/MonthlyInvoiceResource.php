@@ -63,14 +63,20 @@ class MonthlyInvoiceResource extends Resource
                     ->default(date('Y')),
                 Forms\Components\TextInput::make('total_earnings')
                     ->numeric()
-                    ->prefix('$')
                     ->required(),
                 Forms\Components\TextInput::make('total_commission')
                     ->numeric()
-                    ->prefix('$')
                     ->required(),
                 Forms\Components\TextInput::make('total_jobs')
                     ->numeric()
+                    ->required(),
+                Forms\Components\Select::make('currency')
+                    ->options([
+                        'USD' => 'USD ($)',
+                        'EUR' => 'EUR (€)',
+                        'GBP' => 'GBP (£)',
+                    ])
+                    ->default('USD')
                     ->required(),
                 Forms\Components\Select::make('status')
                     ->options([
@@ -102,10 +108,10 @@ class MonthlyInvoiceResource extends Resource
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('total_earnings')
-                    ->money('USD')
+                    ->money(fn ($record) => $record->currency ?? 'USD')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('total_commission')
-                    ->money('USD')
+                    ->money(fn ($record) => $record->currency ?? 'USD')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()

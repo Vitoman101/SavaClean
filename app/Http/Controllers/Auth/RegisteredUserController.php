@@ -42,34 +42,49 @@ class RegisteredUserController extends Controller
             'terms_accepted' => 'required|accepted',
         ]);
 
-        $user = User::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'role' => 'client', // New users are clients by default
-            'phone' => $request->phone,
-            'password' => Hash::make($request->password),
-            'address' => $request->address,
-            'city' => $request->city,
-            'zip_code' => $request->zip_code,
-            'password_updated_at' => now(),
-        ]);
+        try {
+            $user = User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'role' => 'client', // New users are clients by default
+                'phone' => $request->phone,
+                'password' => Hash::make($request->password),
+                'address' => $request->address,
+                'city' => $request->city,
+                'zip_code' => $request->zip_code,
+                'password_updated_at' => now(),
+            ]);
 
-        event(new Registered($user));
+            // Send verification email asynchronously (queued)
+            event(new Registered($user));
 
-        // Don't auto-login for clients - they need to verify email first
-        if ($user->role === 'client') {
-            return redirect(route('login'))
-                ->with('status', 'verification-link-sent');
+            // Don't auto-login for clients - they need to verify email first
+            if ($user->role === 'client') {
+                return redirect(route('login'))
+                    ->with('status', 'verification-link-sent')
+                    ->with('message', 'Registration successful! Please check your email to verify your account.');
+            }
+
+            // Auto-login for cleaners and admins (no email verification required)
+            Auth::login($user);
+
+            if ($user->isAdmin()) {
+                return redirect('/admin');
+            }
+
+            return redirect(route('dashboard', absolute: false));
+            
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            \Log::error('Registration failed', [
+                'email' => $request->email,
+                'error' => $e->getMessage()
+            ]);
+            
+            return back()
+                ->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['email' => 'Registration failed. Please try again or contact support if the problem persists.']);
         }
-
-        // Auto-login for cleaners and admins (no email verification required)
-        Auth::login($user);
-
-        if ($user->isAdmin()) {
-            return redirect('/admin');
-        }
-
-        return redirect(route('dashboard', absolute: false));
     }
 }

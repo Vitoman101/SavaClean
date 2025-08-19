@@ -84,7 +84,7 @@
                                         </div>
                                     </td>
                                     <td class="hidden sm:table-cell">
-                                        <div class="font-bold text-primary">${{ booking.total }}</div>
+                                        <div class="font-bold text-primary">{{ formatPrice(booking.total, booking.currency) }}</div>
                                     </td>
                                 </tr>
                             </tbody>
@@ -181,7 +181,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="text-sm text-slate-600">Total Amount</p>
-                                <p class="font-bold text-xl text-primary">${{ selectedBooking.total }}</p>
+                                <p class="font-bold text-xl text-primary">{{ formatPrice(selectedBooking.total, selectedBooking.currency) }}</p>
                             </div>
                         </div>
                     </div>
@@ -331,6 +331,17 @@ const props = defineProps({
         required: true
     }
 })
+
+// Currency formatting function
+const formatPrice = (price, currency = 'USD') => {
+    const currencySymbols = {
+        'USD': '$',
+        'EUR': '€',
+        'GBP': '£'
+    }
+    const symbol = currencySymbols[currency] || currency
+    return `${symbol}${price}`
+}
 
 // Navigation state
 const currentTab = ref('bookings')

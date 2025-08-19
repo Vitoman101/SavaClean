@@ -6,9 +6,11 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\VerifyEmail;
 
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
@@ -29,6 +31,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'telegram_phone',
         'address',
         'city',
+        'city_id',
         'zip_code',
         'password',
         'password_updated_at',
@@ -88,6 +91,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Booking::class, 'cleaner_id');
     }
 
+    public function assignedCity(): BelongsTo
+    {
+        return $this->belongsTo(City::class, 'city_id');
+    }
+
     /**
      * Check if the user is an admin.
      */
@@ -144,6 +152,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function monthlyInvoices(): HasMany
     {
         return $this->hasMany(MonthlyInvoice::class, 'cleaner_id');
+    }
+
+    /**
+     * Send the email verification notification.
+     */
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new VerifyEmail);
     }
 
 }

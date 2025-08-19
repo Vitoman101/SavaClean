@@ -156,15 +156,15 @@
             </div>
             <div class="summary-item">
                 <div class="label">Total Revenue</div>
-                <div class="value">${{ number_format($invoice->total_earnings + $invoice->total_commission, 2) }}</div>
+                <div class="value">{{ $invoice->formatPrice($invoice->total_earnings + $invoice->total_commission) }}</div>
             </div>
             <div class="summary-item">
                 <div class="label">Platform Commission (25%)</div>
-                <div class="value">${{ number_format($invoice->total_commission, 2) }}</div>
+                <div class="value">{{ $invoice->formatPrice($invoice->total_commission) }}</div>
             </div>
             <div class="summary-item">
                 <div class="label">Your Earnings (75%)</div>
-                <div class="value">${{ number_format($invoice->total_earnings, 2) }}</div>
+                <div class="value">{{ $invoice->formatPrice($invoice->total_earnings) }}</div>
             </div>
         </div>
     </div>
@@ -190,9 +190,9 @@
                             {{ $item->service_type_display }}
                         </span>
                     </td>
-                    <td class="amount">${{ number_format($item->amount, 2) }}</td>
-                    <td class="amount">${{ number_format($item->commission_amount, 2) }}</td>
-                    <td class="amount">${{ number_format($item->cleaner_earnings, 2) }}</td>
+                    <td class="amount">{{ $invoice->formatPrice($item->amount) }}</td>
+                    <td class="amount">{{ $invoice->formatPrice($item->commission_amount) }}</td>
+                    <td class="amount">{{ $invoice->formatPrice($item->cleaner_earnings) }}</td>
                 </tr>
                 @endforeach
             </tbody>

@@ -14,10 +14,7 @@
     <nav class="container mx-auto px-6 py-4 relative z-10">
       <div class="flex justify-between items-center">
         <div class="flex items-center space-x-2">
-          <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
-            <span class="text-white font-bold text-xl">✨</span>
-          </div>
-          <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+          <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-16 w-auto" />
         </div>
         <div class="space-x-4">
           <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">Login</Link>
@@ -38,15 +35,15 @@
             </span>
             <br>
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300">
-              i to je to!
+              i to je to.
             </span>
           </h1>
           <ul class="text-base text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed text-left list-disc list-inside space-y-3">
-            <li><strong>Tap:</strong> "Book now" to choose your preferred cleaning service at your own convenience.</li>
-            <li><strong>Schedule:</strong> Pick your dates and duration of cleaning. Fill in the booking details and any special instructions. Once submitted, booking is pending while we automatically assign you to any available CleanPro of your area. CleanPro is immediately notified of your successful booking.</li>
+            <li><strong>Tap:</strong> Book now to choose your preferred cleaning service at your own convenience.</li>
+            <li><strong>Schedule:</strong> Pick your dates and duration of cleaning. Fill in the booking details and any special instructions. CleanPro is immediately notified of your booking.</li>
             <li><strong>Sparkle:</strong> Booking is confirmed. Be stress-free as you wait for your CleanPro to come!</li>
           </ul>
-          
+
           <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 justify-center mb-4">
             <button class="px-8 py-4 bg-gradient-to-br from-[#38b6ff] via-[#5ac4ff] to-[#a0d8ff] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
@@ -56,7 +53,7 @@
               Deep Cleaning
             </button>
           </div>
-          
+
           <!-- Airbnb Owner Link -->
           <div class="text-center mb-12">
             <a href="#contact-form" class="text-sm text-slate-600 hover:text-primary-500 transition-colors duration-200 underline-offset-2 hover:underline">
@@ -68,7 +65,7 @@
           <div class="flex flex-wrap justify-center items-center gap-8 text-slate-500">
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Hassle Free</span>
+              <span>Hassle-Free</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
@@ -88,22 +85,23 @@
     <div class="container mx-auto px-6 py-16">
       <div class="text-center mb-12">
         <h2 class="text-4xl font-bold text-primary-500 mb-4">Frequently Asked Questions</h2>
-        <p class="text-xl text-slate-600 max-w-2xl mx-auto">Everything you need to know about our cleaning services</p>
+        <p class="text-xl text-slate-600 max-w-2xl mx-auto">E-mail your enquiries or feedback to info@savaclean.com</p>
       </div>
-      
-      <div class="max-w-3xl mx-auto">
+
+      <div class="max-w-4xl mx-auto">
         <div class="space-y-4">
           <!-- FAQ Item 1 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(0)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">How does the booking process work?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">What services do you offer?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 0 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 0" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                Booking is simple: Click "Book Now", select your service type (Basic or Deep Cleaning), choose your preferred date and time, fill in your address and any special instructions, and submit. We'll automatically assign an available CleanPro in your area who will be notified immediately.
+                SavaClean offers general cleaning and deep cleaning services for your home. Through our digital-based platform, we make cleaning services more accessible to both clients (including Airbnb owners) and CleanPros.<br><br>
+                As the platform grows over time, we aim to expand the range of services and areas. Please contact SavaClean at <a href="mailto:info@savaclean.com" class="text-primary-500 hover:underline">info@savaclean.com</a> for more information.
               </p>
             </div>
           </div>
@@ -111,30 +109,32 @@
           <!-- FAQ Item 2 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(1)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What's the difference between Basic and Deep Cleaning?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">Why should I book cleaning services from SavaClean instead of elsewhere?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 1 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 1" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                <strong>Basic Cleaning</strong> includes: Dusting surfaces, vacuuming floors, mopping, cleaning bathrooms (toilet, sink, shower), kitchen surfaces, and taking out trash.<br><br>
-                <strong>Deep Cleaning</strong> includes everything in Basic plus: Inside appliances (oven, fridge), baseboards, window sills, light fixtures, deep bathroom scrubbing, and moving light furniture to clean underneath.
-              </p>
+              <div class="text-slate-600 leading-relaxed space-y-3">
+                <p><strong>✔︎ Hassle-free:</strong> Instant booking process, no back-and-forth emails or calls from agencies to provide quotations</p>
+                <p><strong>✔︎ Flexible:</strong> Book a cleaning session anytime you need at your fingertips.</p>
+                <p><strong>✔︎ Affordable:</strong> You can engage CleanPros repeatedly with transparent pricing.</p>
+                <p>"Tap, Schedule, Sparkle i to je to." SavaClean is Montenegro's first digital cleaning booking platform. SavaClean was originally developed to fulfill its mission in providing clients with hassle-free cleaning services through an accessible digital cleaning service platform while empowering people to build their lives through honest work.</p>
+              </div>
             </div>
           </div>
 
           <!-- FAQ Item 3 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(2)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Are your cleaners insured and background-checked?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">Are your CleanPros trained and background-checked?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 2 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 2" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                Yes! All SavaClean professionals are fully insured and undergo thorough background checks before joining our team. We verify identity, check references, and ensure they meet our high standards for trustworthiness and professionalism.
+                Yes. All CleanPros on our platform undergo identity verification, screening, and onboarding to ensure they meet quality and safety standards. While most CleanPros are experienced, we also offer them training to support service delivery.
               </p>
             </div>
           </div>
@@ -142,14 +142,15 @@
           <!-- FAQ Item 4 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(3)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What if I need to cancel or reschedule?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">Do I need to provide cleaning supplies?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 3 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 3" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                You can cancel or reschedule your booking up to 24 hours before your scheduled cleaning at no charge. For cancellations within 24 hours, a small fee may apply. Simply log into your account or contact our support team to make changes.
+                Our CleanPros use available cleaning supplies at home. Refer to Cleaning Supplies List for our CleanPros to readily use and perform tasks more efficiently. Our resourceful CleanPros are also trained to make homemade cleaners out of common kitchen ingredients.<br><br>
+                If you are unable to provide any cleaning supplies, please indicate on "Special Instructions" of your booking form that you request your CleanPro to bring theirs or purchase (subject to additional costs).
               </p>
             </div>
           </div>
@@ -157,29 +158,34 @@
           <!-- FAQ Item 5 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(4)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Do I need to provide cleaning supplies?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">Can I request the same CleanPro again?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 4 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 4" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                No, our CleanPros bring all necessary cleaning supplies and equipment. However, if you prefer us to use your specific products (due to allergies or personal preference), just let us know in the booking notes and we'll be happy to use them.
+                Yes, subject to your CleanPro's availability. Kindly request your preferred CleanPro under "Special Instructions" of your booking form.
               </p>
             </div>
+          </div>
+
+          <!-- Booking & Payment Section Header -->
+          <div class="mt-8 mb-4">
+            <h3 class="text-xl font-bold text-primary-600 text-center">BOOKING & PAYMENT FAQs</h3>
           </div>
 
           <!-- FAQ Item 6 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(5)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What areas do you serve?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">How do I book a cleaning service?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 5 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 5" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                We currently serve major metropolitan areas and are expanding rapidly. Enter your zip code when booking to check availability in your area. If we're not in your area yet, join our waitlist and we'll notify you as soon as we launch there!
+                Simply create an account on our website, fill in the booking form and submit. You'll get matched with a CleanPro available in your area. Tap, schedule, sparkle i to je to.
               </p>
             </div>
           </div>
@@ -187,14 +193,170 @@
           <!-- FAQ Item 7 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(6)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Are there special rates for Airbnb hosts?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">How do I pay for cleaning service?</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 6 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 6" class="px-6 pb-5">
               <p class="text-slate-600 leading-relaxed">
-                Yes! We offer special discounted rates for Airbnb hosts and property managers. Our quick turnaround service ensures your property is guest-ready between bookings. Contact us through the form below or mention it when booking to access our host rates.
+                Payment is due on the same day as your cleaning session. You will receive the payment details beforehand, and you can pay your CleanPro directly via cash or bank transfer.<br><br>
+                Note: Special packages (such as Airbnb Partner Package) may have a different payment arrangement. In those cases, SavaClean will inform you and your CleanPro of the payment arrangement in advance.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 8 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(7)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">How are the prices and cleaning times determined?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 7 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 7" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                Our services are priced based on the type of cleaning and number of booking hours (minimum 2hours). Prices are transparent with no hidden charges.<br><br>
+                If the cleaning on-site requires more time than what was booked, you may ask your CleanPro to extend the service subject to his/her availability. For transparency, all time extensions must be reported to SavaClean to ensure proper billing. Additional time will be charged at an hourly rate under the type of service (refer to Price List)
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 9 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(8)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">Are there cancellation or rescheduling fees?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 8 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 8" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                You can cancel or reschedule free of charge up to 24 hours before your scheduled appointment by contacting SavaClean directly. Cancellations within 24 hours may incur a late fee imposed in the next booking.<br><br>
+                To respect our CleanPro's time and dedication, repeated cancellations within 24hours would incur account penalties and reduced priority for future bookings.
+              </p>
+            </div>
+          </div>
+
+          <!-- Safety Section Header -->
+          <div class="mt-8 mb-4">
+            <h3 class="text-xl font-bold text-primary-600 text-center">SAFETY FAQs</h3>
+          </div>
+
+          <!-- FAQ Item 10 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(9)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">What happens if something is damaged or valuable is lost during the cleaning?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 9 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 9" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                To prevent such rare incidents, we strongly encourage you to remove or lock any valuable/fragile possessions away before your cleaning session. Please inform your CleanPro of areas to avoid cleaning, or decorative pieces to handle with care.<br><br>
+                While CleanPros are independent contractors, we take such incidents seriously. Please report any damage/loss as soon as possible. We will work with them to resolve the issue promptly.<br><br>
+                Do note that solicitation of services outside the platform is NOT allowed. SavaClean platform cannot take responsibility for incidents or issues that occur outside our knowledge and system.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 11 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(10)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">Are the CleanPros insured?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 10 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 10" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                We strongly encourage all CleanPros to carry work insurance. While many CleanPros obtain such coverage, insurance status may vary for each CleanPro.
+              </p>
+            </div>
+          </div>
+
+          <!-- CleanPro Section Header -->
+          <div class="mt-8 mb-4">
+            <h3 class="text-xl font-bold text-primary-600 text-center">CLEANPRO FAQs</h3>
+          </div>
+
+          <!-- FAQ Item 12 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(11)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">What are the minimum job requirements for CleanPro?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 11 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 11" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                If you align with our mission and "SAFWA" values, you are welcome to apply! Join us as a freelance CleanPro - whether you are a student, homemaker or working professional looking to earn extra income. Fill up the application form here. Please indicate your availability and commitment period as accurately as possible.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 13 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(12)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">How do I become a CleanPro on the platform?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 12 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 12" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                Join us by submitting the application form here. After a successful screening process, you will complete online onboarding. Once onboarded, you officially join the platform, ready to receive assignments!
+              </p>
+            </div>
+          </div>
+
+          <!-- Other Questions Section Header -->
+          <div class="mt-8 mb-4">
+            <h3 class="text-xl font-bold text-primary-600 text-center">OTHER COMMON QUESTIONS</h3>
+          </div>
+
+          <!-- FAQ Item 14 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(13)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">Do you offer recurring cleaning services?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 13 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 13" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                Yes! You can schedule weekly, bi-weekly, or monthly cleanings in advance with our booking form. You can also request under "Special Instructions" in the booking form and we will arrange accordingly.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 15 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(14)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">Can I tip the CleanPro?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 14 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 14" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                Tipping is optional and you can tip in cash directly to your CleanPro after the service is completed. 100% of your tips go to your CleanPro.<br><br>
+                Do note that solicitation of services outside the platform is NOT allowed. SavaClean platform cannot take responsibility for incidents or issues that occur outside our knowledge and system.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ Item 16 -->
+          <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
+            <button @click="toggleFaq(15)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <h3 class="text-lg font-semibold text-primary-600">Is this service available in my city?</h3>
+              <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 15 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-show="activeFaq === 15" class="px-6 pb-5">
+              <p class="text-slate-600 leading-relaxed">
+                Enter your city during booking to check availability in your area. We're currently working on expanding to major cities, and internationally.
               </p>
             </div>
           </div>
@@ -207,11 +369,11 @@
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto text-center">
           <h2 class="text-4xl font-bold text-primary-500 mb-8">Our Mission</h2>
-          
+
           <p class="text-xl text-slate-700 mb-10 leading-relaxed">
             To provide clients with hassle-free cleaning services through an accessible digital platform while restoring dignity, purpose, and income to people rebuilding their lives through honest work.
           </p>
-          
+
           <div class="grid md:grid-cols-2 gap-8 text-left">
             <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20">
               <div class="flex items-start gap-4">
@@ -219,14 +381,14 @@
                   <span class="text-2xl">🤝</span>
                 </div>
                 <div>
-                  <h3 class="text-lg font-semibold text-primary-600 mb-3">Respecting Every Worker</h3>
+                  <h3 class="text-lg font-semibold text-primary-600 mb-3">Respect</h3>
                   <p class="text-slate-600 leading-relaxed">
                     We believe that all manual labour work deserves respect. No one should feel ashamed for doing what it takes to support themselves and their families. That's why SavaClean aims to create a world where cleaners are empowered, valued and treated with the respect they deserve.
                   </p>
                 </div>
               </div>
             </div>
-            
+
             <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20">
               <div class="flex items-start gap-4">
                 <div class="w-12 h-12 bg-gradient-to-br from-primary-100 to-secondary-100 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -235,7 +397,7 @@
                 <div>
                   <h3 class="text-lg font-semibold text-primary-600 mb-3">Creating Opportunities</h3>
                   <p class="text-slate-600 leading-relaxed">
-                    By offering flexible freelance cleaning opportunities, we support not only professional cleaners, but also individuals navigating job loss or life transitions to earn meaningful income towards their success.
+                    We support not only professional cleaners, but also individuals navigating job loss or life transitions to earn meaningful income towards their success.
                   </p>
                 </div>
               </div>
@@ -247,7 +409,7 @@
 
     <!-- SAFWA Values Section -->
     <div class="relative bg-gradient-to-br from-slate-50 via-primary-50/30 to-secondary-50/30 py-20">
-      
+
       <div class="container mx-auto px-6 relative z-10">
         <div class="text-center mb-16">
           <h2 class="text-5xl font-bold text-primary-500 mb-6">Our Values</h2>
@@ -335,10 +497,9 @@
     <div id="contact-form" class="container mx-auto px-6 py-16">
       <div class="max-w-2xl mx-auto">
         <div class="text-center mb-12">
-          <h2 class="text-4xl font-bold text-primary-500 mb-4">Get in Touch</h2>
-          <p class="text-xl text-slate-600">Have questions? We'd love to hear from you</p>
+          <h2 class="text-4xl font-bold text-primary-500 mb-4">Contact us</h2>
         </div>
-        
+
         <form @submit.prevent="submitContact" class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/20">
           <!-- Name Field -->
           <div class="mb-6">
@@ -527,7 +688,7 @@ const validateField = (field) => {
         errors.name = ''
       }
       break
-      
+
     case 'email':
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!form.email) {
@@ -538,7 +699,7 @@ const validateField = (field) => {
         errors.email = ''
       }
       break
-      
+
     case 'phone':
       if (form.phone && !/^[\d\s\-\+\(\)]+$/.test(form.phone)) {
         errors.phone = 'Please enter a valid phone number'
@@ -546,7 +707,7 @@ const validateField = (field) => {
         errors.phone = ''
       }
       break
-      
+
     case 'subject':
       if (!form.subject) {
         errors.subject = 'Please select a subject'
@@ -554,7 +715,7 @@ const validateField = (field) => {
         errors.subject = ''
       }
       break
-      
+
     case 'message':
       if (!form.message) {
         errors.message = 'Message is required'
@@ -576,7 +737,7 @@ const validateForm = () => {
   validateField('phone')
   validateField('subject')
   validateField('message')
-  
+
   return !errors.name && !errors.email && !errors.phone && !errors.subject && !errors.message
 }
 
@@ -595,21 +756,21 @@ const submitContact = async () => {
   // Reset messages
   submitMessage.value = ''
   submitSuccess.value = false
-  
+
   // Validate form
   if (!validateForm()) {
     return
   }
-  
+
   // Check honeypot (anti-spam)
   if (form.honeypot) {
     console.warn('Spam detected')
     return
   }
-  
+
   // Start submission
   isSubmitting.value = true
-  
+
   try {
     // Sanitize inputs
     const sanitizedData = {
@@ -619,14 +780,14 @@ const submitContact = async () => {
       subject: form.subject,
       message: sanitizeInput(form.message)
     }
-    
+
     // Submit using Inertia
     router.post('/contact', sanitizedData, {
       preserveScroll: true,
       onSuccess: () => {
         submitSuccess.value = true
         submitMessage.value = 'Thank you for your message! We\'ll get back to you soon.'
-        
+
         // Reset form
         Object.keys(form).forEach(key => {
           if (key !== 'honeypot') {
@@ -637,7 +798,7 @@ const submitContact = async () => {
       onError: (errors) => {
         submitSuccess.value = false
         submitMessage.value = 'Sorry, there was an error sending your message. Please try again.'
-        
+
         // Handle validation errors from server
         if (errors) {
           Object.keys(errors).forEach(key => {
@@ -661,13 +822,13 @@ const submitContact = async () => {
 
 <style scoped>
 @keyframes fade-in {
-  from { 
-    opacity: 0; 
-    transform: translateY(30px); 
+  from {
+    opacity: 0;
+    transform: translateY(30px);
   }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -838,9 +999,9 @@ const submitContact = async () => {
 .value-card-inner::before {
   content: '';
   @apply absolute inset-0 opacity-0 transition-opacity duration-500;
-  background: linear-gradient(135deg, 
-    rgba(59, 130, 246, 0.1) 0%, 
-    rgba(34, 197, 194, 0.1) 50%, 
+  background: linear-gradient(135deg,
+    rgba(59, 130, 246, 0.1) 0%,
+    rgba(34, 197, 194, 0.1) 50%,
     rgba(0, 74, 173, 0.1) 100%);
   border-radius: inherit;
 }
@@ -891,24 +1052,24 @@ const submitContact = async () => {
   .value-card-inner {
     @apply p-5;
   }
-  
+
   .value-letter {
     @apply text-3xl;
   }
-  
-  
+
+
   .value-title {
     @apply text-lg;
   }
-  
+
   .value-description {
     @apply text-xs;
   }
 }
 
 /* Contact Form Styles */
-input:focus, 
-textarea:focus, 
+input:focus,
+textarea:focus,
 select:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);

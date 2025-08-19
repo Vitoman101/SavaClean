@@ -41,7 +41,6 @@ class CommissionRecordResource extends Resource
                     ->required(),
                 Forms\Components\TextInput::make('total_amount')
                     ->numeric()
-                    ->prefix('$')
                     ->required(),
                 Forms\Components\TextInput::make('commission_rate')
                     ->numeric()
@@ -50,11 +49,17 @@ class CommissionRecordResource extends Resource
                     ->required(),
                 Forms\Components\TextInput::make('platform_commission')
                     ->numeric()
-                    ->prefix('$')
                     ->required(),
                 Forms\Components\TextInput::make('cleaner_earnings')
                     ->numeric()
-                    ->prefix('$')
+                    ->required(),
+                Forms\Components\Select::make('currency')
+                    ->options([
+                        'USD' => 'USD ($)',
+                        'EUR' => 'EUR (€)',
+                        'GBP' => 'GBP (£)',
+                    ])
+                    ->default('USD')
                     ->required(),
                 Forms\Components\Select::make('status')
                     ->options([
@@ -96,13 +101,13 @@ class CommissionRecordResource extends Resource
                         default => $state,
                     }),
                 Tables\Columns\TextColumn::make('total_amount')
-                    ->money('USD')
+                    ->money(fn ($record) => $record->currency ?? 'USD')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('platform_commission')
-                    ->money('USD')
+                    ->money(fn ($record) => $record->currency ?? 'USD')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('cleaner_earnings')
-                    ->money('USD')
+                    ->money(fn ($record) => $record->currency ?? 'USD')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('commission_rate')
                     ->suffix('%')

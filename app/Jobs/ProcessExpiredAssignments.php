@@ -48,10 +48,11 @@ class ProcessExpiredAssignments implements ShouldQueue
                     'notes' => 'Assignment expired after 15 minutes'
                 ]);
 
-                // Try to reassign to another cleaner
+                // Try to reassign to another cleaner (suppress notifications to avoid duplicates)
                 $newAssignment = $assignmentService->reassignBooking(
                     $assignment->booking, 
-                    $assignment->cleaner
+                    $assignment->cleaner,
+                    true
                 );
 
                 if ($newAssignment) {

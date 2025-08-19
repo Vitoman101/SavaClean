@@ -83,7 +83,6 @@ class Booking extends Model
         return match($this->service_type) {
             'basic' => 'Basic Cleaning',
             'deep' => 'Deep Cleaning',
-            'moveinout' => 'Move-in/Move-out',
             default => 'Unknown Service'
         };
     }

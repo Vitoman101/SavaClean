@@ -80,9 +80,9 @@ class SyncBookingStatuses implements ShouldQueue
         foreach ($orphanedBookings as $booking) {
             Log::warning("Found orphaned booking #{$booking->id} with 0 assignment attempts");
             
-            // Try to assign a cleaner
+            // Try to assign a cleaner (suppress notifications to avoid duplicates)
             $assignmentService = new CleanerAssignmentService();
-            $assignment = $assignmentService->assignCleanerToBooking($booking);
+            $assignment = $assignmentService->assignCleanerToBooking($booking, true);
             
             if ($assignment) {
                 Log::info("Successfully assigned orphaned booking #{$booking->id} to cleaner #{$assignment->cleaner_id}");

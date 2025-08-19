@@ -86,7 +86,6 @@ class BookingResource extends Resource
                             ->options([
                                 'basic' => 'Basic Cleaning',
                                 'deep' => 'Deep Cleaning',
-                                'moveinout' => 'Move In/Out Cleaning',
                             ]),
                         Forms\Components\DatePicker::make('date')
                             ->required(),
@@ -187,7 +186,6 @@ class BookingResource extends Resource
                     ->color(fn (string $state): string => match ($state) {
                         'basic' => 'gray',
                         'deep' => 'info',
-                        'moveinout' => 'warning',
                         default => 'gray',
                     }),
                     

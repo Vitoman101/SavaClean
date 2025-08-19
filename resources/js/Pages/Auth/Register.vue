@@ -138,10 +138,7 @@ const submit = () => {
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <Link href="/" class="flex items-center space-x-2">
-                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
-                        <span class="text-white font-bold text-xl">✨</span>
-                    </div>
-                    <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-16 w-auto" />
                 </Link>
                 <div class="space-x-4">
                     <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">Login</Link>

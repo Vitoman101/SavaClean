@@ -50,6 +50,12 @@ class BillingService
         $totalEarnings = $commissionRecords->sum('cleaner_earnings');
         $totalCommission = $commissionRecords->sum('platform_commission');
         $totalJobs = $commissionRecords->count();
+        
+        // Determine the most common currency for this cleaner's work in this period
+        $currencyGroups = $commissionRecords->groupBy('currency');
+        $dominantCurrency = $currencyGroups->sortByDesc(function($group) {
+            return $group->count();
+        })->keys()->first() ?: 'USD';
 
         $invoice = MonthlyInvoice::create([
             'cleaner_id' => $cleaner->id,
@@ -59,6 +65,7 @@ class BillingService
             'total_earnings' => $totalEarnings,
             'total_commission' => $totalCommission,
             'total_jobs' => $totalJobs,
+            'currency' => $dominantCurrency,
             'status' => 'generated',
             'generated_at' => now(),
         ]);

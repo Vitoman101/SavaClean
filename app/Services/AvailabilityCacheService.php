@@ -29,12 +29,12 @@ class AvailabilityCacheService
     /**
      * Get cached time slot availability for booking form
      */
-    public function getTimeSlotAvailability(string $date, int $hours): array
+    public function getTimeSlotAvailability(string $date, int $hours, ?int $cityId = null): array
     {
-        $cacheKey = "time_slot_availability_{$date}_{$hours}";
+        $cacheKey = $cityId ? "time_slot_availability_{$date}_{$hours}_{$cityId}" : "time_slot_availability_{$date}_{$hours}";
         
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($date, $hours) {
-            return $this->calculateTimeSlotAvailability($date, $hours);
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($date, $hours, $cityId) {
+            return $this->calculateTimeSlotAvailability($date, $hours, $cityId);
         });
     }
 
@@ -142,7 +142,7 @@ class AvailabilityCacheService
     /**
      * Calculate time slot availability for booking form
      */
-    private function calculateTimeSlotAvailability(string $date, int $hours): array
+    private function calculateTimeSlotAvailability(string $date, int $hours, ?int $cityId = null): array
     {
         $availableTimes = [
             '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM',
@@ -159,8 +159,11 @@ class AvailabilityCacheService
             $time = Carbon::parse($timeSlot);
             $endTime = $time->copy()->addHours($hours);
 
-            // Count available cleaners for this time slot
+            // Count available cleaners for this time slot (with city filtering)
             $availableCleaners = User::where('role', 'cleaner')
+                ->when($cityId, function ($query) use ($cityId) {
+                    $query->where('city_id', $cityId)->whereNotNull('city_id');
+                })
                 ->whereHas('cleanerAvailabilities', function ($query) use ($dayOfWeek, $time, $endTime) {
                     $query->where('day_of_week', $dayOfWeek)
                         ->where('is_available', true)
@@ -347,7 +350,6 @@ class AvailabilityCacheService
             return [
                 'basic' => ['name' => 'Basic Cleaning', 'price' => 30, 'icon' => '🧹'],
                 'deep' => ['name' => 'Deep Cleaning', 'price' => 45, 'icon' => '✨'],
-                'moveinout' => ['name' => 'Move-in/Move-out', 'price' => 50, 'icon' => '📦'],
             ];
         });
     }

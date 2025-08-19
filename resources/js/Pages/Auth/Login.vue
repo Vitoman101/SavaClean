@@ -12,6 +12,9 @@ defineProps({
     status: {
         type: String,
     },
+    message: {
+        type: String,
+    },
 });
 
 const form = useForm({
@@ -35,10 +38,7 @@ const submit = () => {
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <Link href="/" class="flex items-center space-x-2">
-                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
-                        <span class="text-white font-bold text-xl">✨</span>
-                    </div>
-                    <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-16 w-auto" />
                 </Link>
                 <div class="space-x-4">
                     <Link :href="route('register')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">Sign Up</Link>
@@ -61,6 +61,11 @@ const submit = () => {
                     <div v-if="status === 'verification-link-sent'" class="mb-4 p-4 bg-green-50 border border-green-300 rounded-lg">
                         <p class="text-sm font-medium text-green-800">
                             ✅ A verification email has been sent to your email address. Please check your inbox and click the verification link to continue.
+                        </p>
+                    </div>
+                    <div v-else-if="message" class="mb-4 p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <p class="text-sm font-medium text-green-800">
+                            ✅ {{ message }}
                         </p>
                     </div>
                     <div v-else-if="status" class="mb-4 p-3 bg-secondary-50 border border-secondary-300 rounded-lg text-sm font-medium text-primary-500">

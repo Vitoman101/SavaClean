@@ -12,10 +12,15 @@ class City extends Model
         'country_code',
         'is_active',
         'sort_order',
+        'basic_cleaning_price_per_hour',
+        'deep_cleaning_price_per_hour',
+        'currency',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'basic_cleaning_price_per_hour' => 'decimal:2',
+        'deep_cleaning_price_per_hour' => 'decimal:2',
     ];
 
     /**
@@ -24,6 +29,14 @@ class City extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    /**
+     * Get the cleaners assigned to the city.
+     */
+    public function assignedCleaners(): HasMany
+    {
+        return $this->hasMany(User::class)->where('role', 'cleaner');
     }
 
     /**
@@ -64,5 +77,36 @@ class City extends Model
     public function scopeOrdered($query)
     {
         return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    /**
+     * Get pricing for a specific service type
+     */
+    public function getPriceForService(string $serviceType): float
+    {
+        return match($serviceType) {
+            'basic' => $this->basic_cleaning_price_per_hour,
+            'deep' => $this->deep_cleaning_price_per_hour,
+            default => $this->basic_cleaning_price_per_hour,
+        };
+    }
+
+    /**
+     * Get all service pricing for this city
+     */
+    public function getServicePricing(): array
+    {
+        return [
+            'basic' => [
+                'name' => 'Basic Cleaning',
+                'price' => $this->basic_cleaning_price_per_hour,
+                'icon' => '🧹'
+            ],
+            'deep' => [
+                'name' => 'Deep Cleaning',
+                'price' => $this->deep_cleaning_price_per_hour,
+                'icon' => '✨'
+            ],
+        ];
     }
 }

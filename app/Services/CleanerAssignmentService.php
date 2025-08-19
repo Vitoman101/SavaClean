@@ -18,14 +18,16 @@ class CleanerAssignmentService
     /**
      * Assign a cleaner to a booking using round-robin algorithm
      */
-    public function assignCleanerToBooking(Booking $booking): ?BookingAssignment
+    public function assignCleanerToBooking(Booking $booking, bool $suppressNotifications = false): ?BookingAssignment
     {
         try {
             // Check if max attempts reached
             if ($booking->hasReachedMaxAttempts()) {
                 Log::warning("Booking #{$booking->id} has reached max assignment attempts ({$booking->assignment_attempts}/{$booking->max_assignment_attempts})");
                 $booking->update(['status' => 'pending_assignment']);
-                $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached');
+                if (!$suppressNotifications) {
+                    $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached');
+                }
                 return null;
             }
 
@@ -33,20 +35,31 @@ class CleanerAssignmentService
             $availableCleaners = $this->getAvailableCleaners($booking);
             
             if ($availableCleaners->isEmpty()) {
-                Log::warning("No available cleaners found for booking #{$booking->id}");
+                Log::warning("No available cleaners found for booking #{$booking->id} in city #{$booking->city_id}");
                 $booking->update(['status' => 'pending_assignment']);
                 
-                // Determine the reason
+                // Determine the reason with city context
                 $totalCleaners = User::where('role', 'cleaner')->count();
+                $cityCleaners = User::where('role', 'cleaner')
+                    ->where('city_id', $booking->city_id)
+                    ->whereNotNull('city_id')
+                    ->count();
+                    
                 if ($totalCleaners == 0) {
                     $reason = 'No cleaners registered in the system';
-                } elseif ($booking->rejected_cleaner_ids && count($booking->rejected_cleaner_ids) >= $totalCleaners) {
-                    $reason = 'All available cleaners have rejected this booking';
+                } elseif ($cityCleaners == 0) {
+                    $cityName = $booking->city->name ?? 'Unknown';
+                    $reason = "No cleaners available in {$cityName} - consider expanding cleaner coverage to this city";
+                } elseif ($booking->rejected_cleaner_ids && count($booking->rejected_cleaner_ids) >= $cityCleaners) {
+                    $reason = 'All cleaners in this city have rejected this booking';
                 } else {
-                    $reason = 'No cleaners available for the requested time slot';
+                    $cityName = $booking->city->name ?? 'Unknown';
+                    $reason = "No cleaners available in {$cityName} for the requested time slot";
                 }
                 
-                $this->notifyAdminsOfUnassignedBooking($booking, $reason);
+                if (!$suppressNotifications) {
+                    $this->notifyAdminsOfUnassignedBooking($booking, $reason);
+                }
                 return null;
             }
 
@@ -83,8 +96,12 @@ class CleanerAssignmentService
             // Send Telegram notification
             try {
                 $telegramService = new TelegramNotificationService();
-                $telegramService->sendAssignmentNotification($assignment);
-                Log::info("Telegram notification sent successfully");
+                $success = $telegramService->sendAssignmentNotification($assignment);
+                if ($success) {
+                    Log::info("Telegram notification sent successfully");
+                } else {
+                    Log::warning("Telegram notification failed to send (check previous error logs)");
+                }
             } catch (\Exception $e) {
                 Log::error("Failed to send Telegram notification: " . $e->getMessage());
                 // Continue anyway - assignment should still work
@@ -109,6 +126,9 @@ class CleanerAssignmentService
         $dayOfWeek = strtolower($bookingDate->format('l')); // monday, tuesday, etc.
 
         $cleaners = User::where('role', 'cleaner')
+            // CITY-BASED FILTERING: Only match cleaners in the same city as the booking
+            ->where('city_id', $booking->city_id)
+            ->whereNotNull('city_id') // Ensure cleaner has a city assigned
             ->whereHas('cleanerAvailabilities', function ($query) use ($dayOfWeek, $bookingTime, $booking) {
                 $bookingEndTime = $bookingTime->copy()->addHours($booking->hours ?? 2);
                 $query->where('day_of_week', $dayOfWeek)
@@ -182,13 +202,15 @@ class CleanerAssignmentService
     /**
      * Reassign booking if cleaner rejects
      */
-    public function reassignBooking(Booking $booking, User $excludeCleaner): ?BookingAssignment
+    public function reassignBooking(Booking $booking, User $excludeCleaner, bool $suppressNotifications = false): ?BookingAssignment
     {
         // Check if max attempts reached
         if ($booking->hasReachedMaxAttempts()) {
             Log::warning("Booking #{$booking->id} has reached max assignment attempts ({$booking->assignment_attempts}/{$booking->max_assignment_attempts})");
             $booking->update(['status' => 'pending_assignment']);
-            $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached after multiple cleaners did not respond');
+            if (!$suppressNotifications) {
+                $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached after multiple cleaners did not respond');
+            }
             return null;
         }
 
@@ -212,7 +234,9 @@ class CleanerAssignmentService
                 $reason = "No other cleaners available after rejection (rejected by {$rejectedCount} cleaners)";
             }
             
-            $this->notifyAdminsOfUnassignedBooking($booking, $reason);
+            if (!$suppressNotifications) {
+                $this->notifyAdminsOfUnassignedBooking($booking, $reason);
+            }
             return null;
         }
 
@@ -279,12 +303,15 @@ class CleanerAssignmentService
     {
         $bookingDate = $booking->date instanceof Carbon ? $booking->date : Carbon::parse((string) $booking->date);
         
+        $cityName = $booking->city->name ?? 'Unknown City';
+        
         return "🚨 *URGENT: Unassigned Booking!*\n\n" .
                "⚠️ *Reason:* {$reason}\n\n" .
                "📋 *Booking Details:*\n" .
                "• ID: #{$booking->id}\n" .
                "• Customer: {$booking->name}\n" .
                "• Phone: {$booking->phone}\n" .
+               "• City: {$cityName}\n" .
                "• Date: {$bookingDate->format('M j, Y')}\n" .
                "• Time: {$booking->time}\n" .
                "• Service: {$booking->service_type_name}\n" .

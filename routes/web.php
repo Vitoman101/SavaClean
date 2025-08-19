@@ -3,11 +3,13 @@
 use App\Http\Controllers\BookingConfirmationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CleanerController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProfileController;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome'));
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 Route::middleware('auth')->group(function () {
     // Client-only routes (restricted from cleaners)
@@ -23,13 +25,11 @@ Route::middleware('auth')->group(function () {
                         'icon' => match($booking->service_type) {
                             'basic' => '🧹',
                             'deep' => '✨',
-                            'moveinout' => '📦',
                             default => '🏠'
                         },
                         'title' => match($booking->service_type) {
                             'basic' => 'Basic Cleaning',
                             'deep' => 'Deep Cleaning',
-                            'moveinout' => 'Move-in/Move-out',
                             default => 'Unknown Service'
                         },
                         'date' => $booking->date?->format('F j, Y') ?? 'Not scheduled',
@@ -93,6 +93,7 @@ Route::get('/health/scheduler', [\App\Http\Controllers\HealthCheckController::cl
 // API routes for availability checking
 Route::middleware('auth')->group(function () {
     Route::get('/api/availability', [\App\Http\Controllers\Api\AvailabilityController::class, 'getAvailableTimeSlots']);
+    Route::get('/api/city-pricing/{cityId}', [\App\Http\Controllers\Api\CityPricingController::class, 'getPricing']);
 });
 
 require __DIR__.'/auth.php';

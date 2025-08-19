@@ -113,6 +113,43 @@ class CityResource extends Resource
                             ->label('Active')
                             ->helperText('Only active cities appear in the booking form'),
                     ])->columns(2),
+                    
+                Forms\Components\Section::make('Service Pricing')
+                    ->description('Set hourly rates for different service types in this city')
+                    ->schema([
+                        Forms\Components\TextInput::make('basic_cleaning_price_per_hour')
+                            ->label('Basic Cleaning (per hour)')
+                            ->numeric()
+                            ->prefix('$')
+                            ->default(30.00)
+                            ->required()
+                            ->minValue(10)
+                            ->maxValue(200)
+                            ->step(0.01)
+                            ->helperText('Regular maintenance cleaning rate'),
+                            
+                        Forms\Components\TextInput::make('deep_cleaning_price_per_hour')
+                            ->label('Deep Cleaning (per hour)')
+                            ->numeric()
+                            ->prefix('$')
+                            ->default(45.00)
+                            ->required()
+                            ->minValue(15)
+                            ->maxValue(300)
+                            ->step(0.01)
+                            ->helperText('Thorough cleaning of all areas'),
+                            
+                        Forms\Components\Select::make('currency')
+                            ->label('Currency')
+                            ->options([
+                                'USD' => 'USD - US Dollar',
+                                'EUR' => 'EUR - Euro',
+                                'GBP' => 'GBP - British Pound',
+                            ])
+                            ->default('USD')
+                            ->required()
+                            ->helperText('Currency for all prices in this city'),
+                    ])->columns(2),
             ]);
     }
 
@@ -132,6 +169,22 @@ class CityResource extends Resource
                 Tables\Columns\TextColumn::make('bookings_count')
                     ->counts('bookings')
                     ->label('Total Bookings'),
+                    
+                Tables\Columns\TextColumn::make('assigned_cleaners_count')
+                    ->counts('assignedCleaners')
+                    ->label('Cleaners Assigned')
+                    ->badge()
+                    ->color(fn ($state): string => $state > 0 ? 'success' : 'danger'),
+                    
+                Tables\Columns\TextColumn::make('basic_cleaning_price_per_hour')
+                    ->label('Basic Price')
+                    ->money('USD')
+                    ->toggleable(),
+                    
+                Tables\Columns\TextColumn::make('deep_cleaning_price_per_hour')
+                    ->label('Deep Price')
+                    ->money('USD')
+                    ->toggleable(),
                     
                 Tables\Columns\TextColumn::make('sort_order')
                     ->sortable(),
@@ -164,7 +217,13 @@ class CityResource extends Resource
                     ->label('Active Status'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->after(function ($record) {
+                        // Clear pricing cache when city is updated
+                        \App\Http\Controllers\Api\CityPricingController::clearPricingCache($record->id);
+                        \Illuminate\Support\Facades\Cache::forget('cities_active');
+                        \Illuminate\Support\Facades\Cache::forget('cities_availability');
+                    }),
                 Tables\Actions\DeleteAction::make()
                     ->after(function () {
                         // Clear cache after deleting a city

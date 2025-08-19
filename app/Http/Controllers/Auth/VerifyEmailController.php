@@ -3,25 +3,57 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class VerifyEmailController extends Controller
 {
     /**
-     * Mark the authenticated user's email address as verified.
+     * Mark the user's email address as verified.
+     * Works for both authenticated and anonymous users.
      */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
+    public function __invoke(Request $request, $id, $hash)
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        // Find the user by ID
+        $user = User::findOrFail($id);
+        
+        // Verify the hash matches
+        if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Invalid verification link.']);
         }
-
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
+        
+        // Check if already verified
+        if ($user->hasVerifiedEmail()) {
+            // If user is logged in, redirect to dashboard
+            if (Auth::check()) {
+                return redirect()->route('dashboard')
+                    ->with('message', 'Email already verified.');
+            }
+            
+            // If not logged in, redirect to login with message
+            return redirect()->route('login')
+                ->with('message', 'Email already verified. Please login.');
         }
-
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        
+        // Mark email as verified
+        if ($user->markEmailAsVerified()) {
+            event(new Verified($user));
+        }
+        
+        // If user is logged in, redirect to dashboard
+        if (Auth::check() && Auth::id() == $user->id) {
+            return redirect()->route('dashboard')
+                ->with('verified', true);
+        }
+        
+        // For anonymous users, show success page
+        return Inertia::render('Auth/EmailVerified', [
+            'status' => 'verified'
+        ]);
     }
 }

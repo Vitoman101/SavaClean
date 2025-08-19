@@ -54,7 +54,7 @@ class BookingController extends Controller
             'hours' => 'required|integer|min:2|max:8',
             
             // Step 2: Service Type
-            'serviceType' => 'required|in:basic,deep,moveinout',
+            'serviceType' => 'required|in:basic,deep',
             
             // Step 3: Customer Details
             'name' => 'required|string|max:255',
@@ -78,8 +78,9 @@ class BookingController extends Controller
             throw $e;
         }
 
-        // Calculate pricing based on service type
-        $pricePerHour = $this->getServicePrice($validated['serviceType']);
+        // Calculate pricing based on city and service type
+        $city = \App\Models\City::findOrFail($validated['city_id']);
+        $pricePerHour = $city->getPriceForService($validated['serviceType']);
         $totalPrice = $pricePerHour * $validated['hours'];
 
         // Convert time from 12-hour to 24-hour format
@@ -163,6 +164,7 @@ class BookingController extends Controller
                     'city' => $booking->city ? $booking->city->display_name : null,
                     'status' => $this->mapStatus($booking->status),
                     'total' => $booking->total_price,
+                    'currency' => $booking->city ? $booking->city->currency : 'USD',
                     'name' => $booking->name,
                     'phone' => $booking->phone,
                     'email' => $booking->email,
@@ -198,7 +200,6 @@ class BookingController extends Controller
         return match($serviceType) {
             'basic' => 'Basic Cleaning',
             'deep' => 'Deep Cleaning',
-            'moveinout' => 'Move-in/Move-out',
             default => 'Unknown Service'
         };
     }
@@ -211,7 +212,6 @@ class BookingController extends Controller
         return match($serviceType) {
             'basic' => '🧹',
             'deep' => '✨',
-            'moveinout' => '📦',
             default => '🏠'
         };
     }

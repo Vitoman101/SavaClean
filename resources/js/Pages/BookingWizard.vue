@@ -93,19 +93,12 @@
                                     <!-- Date Picker -->
                                     <div>
                                         <label for="date" class="block text-primary-500 font-medium mb-1">Preferred Date</label>
-                                        <div class="relative">
-                                            <input 
-                                                id="date"
-                                                ref="dateInput"
-                                                v-model="form.date" 
-                                                type="date" 
-                                                class="mt-1 block w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-secondary-300 focus:border-secondary-300 transition-all cursor-pointer"
-                                                :min="minDate"
-                                                :max="maxDate"
-                                                required
-                                                @click="openDatePicker"
-                                            />
-                                        </div>
+                                        <DatePicker 
+                                            v-model="form.date"
+                                            :min="minDate"
+                                            :max="maxDate"
+                                            placeholder="Click to select a date"
+                                        />
                                         <p class="text-sm text-gray-500 mt-1">Select a date between tomorrow and one month from now</p>
                                     </div>
 
@@ -205,8 +198,16 @@
                                         <p class="text-sm text-slate-600">Select the type of cleaning you need</p>
                                     </div>
 
+                                    <!-- Pricing Error Message -->
+                                    <div v-if="pricingError" class="alert alert-error">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span>Unable to load pricing information. Please try again later or contact support.</span>
+                                    </div>
+
                                     <!-- Service Options -->
-                                    <div class="space-y-3 py-2">
+                                    <div v-if="!pricingError" class="space-y-3 py-2">
                                         <label 
                                             v-for="service in services" 
                                             :key="service.id"
@@ -224,7 +225,7 @@
                                                     <div class="ml-4 flex-1">
                                                         <h4 class="font-semibold text-lg">{{ service.name }}</h4>
                                                         <p class="text-sm text-slate-600 mt-1">{{ service.description }}</p>
-                                                        <p class="text-primary font-semibold mt-2">+${{ service.price }}/hour</p>
+                                                        <p class="text-primary font-semibold mt-2">{{ formatPrice(service.price) }}/hour</p>
                                                     </div>
                                                     <div class="text-3xl ml-4">{{ service.icon }}</div>
                                                 </div>
@@ -367,7 +368,6 @@
                                                         <p class="font-semibold">{{ currentStep >= 4 ? selectedService?.name : 'Service Selection' }}</p>
                                                         <p class="text-sm text-slate-600">{{ currentStep >= 4 ? form.hours + ' hours' : 'Duration' }}</p>
                                                     </div>
-                                                    <p class="font-semibold">${{ currentStep >= 4 ? selectedService?.price * form.hours : '---' }}</p>
                                                 </div>
 
                                                 <!-- City -->
@@ -404,7 +404,7 @@
                                                 <!-- Total Price -->
                                                 <div class="flex justify-between items-center text-lg">
                                                     <p class="font-bold">Total Amount</p>
-                                                    <p class="font-bold text-primary">${{ currentStep >= 4 ? totalPrice : '---' }}</p>
+                                                    <p class="font-bold text-primary">{{ currentStep >= 4 ? formatPrice(totalPrice) : '---' }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -468,6 +468,7 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { ref, computed, watch, nextTick } from 'vue'
 import Checkbox from '@/Components/Checkbox.vue'
+import DatePicker from '@/Components/DatePicker.vue'
 
 // Props
 const props = defineProps({
@@ -482,30 +483,9 @@ const currentStep = ref(1)
 const totalSteps = 4
 
 
-// Service options
-const services = ref([
-    {
-        id: 'basic',
-        name: 'Basic Cleaning',
-        description: 'Regular maintenance cleaning for your home',
-        price: 30,
-        icon: '🧹'
-    },
-    {
-        id: 'deep',
-        name: 'Deep Cleaning',
-        description: 'Thorough cleaning of all areas including hard-to-reach spots',
-        price: 45,
-        icon: '✨'
-    },
-    {
-        id: 'moveinout',
-        name: 'Move-in/Move-out',
-        description: 'Complete cleaning for moving in or out of a property',
-        price: 50,
-        icon: '📦'
-    }
-])
+// Service options - will be populated from city pricing API
+const services = ref([])
+const cityCurrency = ref('USD') // Default currency
 
 // Available time slots
 const availableTimes = ref([
@@ -617,13 +597,29 @@ const isHourAvailable = computed(() => {
 
 // Client-side cache for availability data (5 minutes)
 const availabilityCache = new Map()
+const pricingCache = new Map()
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes in milliseconds
 
+// Loading state for pricing
+const loadingPricing = ref(false)
+const pricingError = ref(false)
+
+// Currency formatting
+const formatPrice = (price) => {
+    const currencySymbols = {
+        'USD': '$',
+        'EUR': '€',
+        'GBP': '£'
+    }
+    const symbol = currencySymbols[cityCurrency.value] || cityCurrency.value
+    return `${symbol}${price}`
+}
+
 const checkAvailability = async () => {
-    if (!form.date || !form.hours) return
+    if (!form.date || !form.hours || !form.city_id) return
     
     // Create cache key
-    const cacheKey = `${form.date}_${form.hours}`
+    const cacheKey = `${form.date}_${form.hours}_${form.city_id}`
     const now = Date.now()
     
     // Check if we have cached data that's still valid
@@ -636,7 +632,7 @@ const checkAvailability = async () => {
     checkingAvailability.value = true
     
     try {
-        const response = await fetch(`/api/availability?date=${form.date}&hours=${form.hours}`, {
+        const response = await fetch(`/api/availability?date=${form.date}&hours=${form.hours}&city_id=${form.city_id}`, {
             headers: {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
@@ -664,19 +660,80 @@ const checkAvailability = async () => {
 
 // Force fresh availability check (bypasses cache)
 const checkAvailabilityFresh = async () => {
-    if (!form.date || !form.hours) return
+    if (!form.date || !form.hours || !form.city_id) return
     
     // Clear cache for this combination to force fresh data
-    const cacheKey = `${form.date}_${form.hours}`
+    const cacheKey = `${form.date}_${form.hours}_${form.city_id}`
     availabilityCache.delete(cacheKey)
     
     // Call regular availability check (will fetch fresh data since cache is cleared)
     await checkAvailability()
 }
 
-// Watch for date or hours changes to update availability
-watch([() => form.date, () => form.hours], async () => {
-    if (form.date && form.hours) {
+// Fetch city-specific pricing
+const fetchCityPricing = async () => {
+    if (!form.city_id) return
+    
+    // Check cache first
+    const cacheKey = `pricing_${form.city_id}`
+    const now = Date.now()
+    
+    const cached = pricingCache.get(cacheKey)
+    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+        services.value = cached.data
+        cityCurrency.value = cached.currency || 'USD'
+        return
+    }
+    
+    loadingPricing.value = true
+    pricingError.value = false
+    
+    try {
+        const response = await fetch(`/api/city-pricing/${form.city_id}`, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch pricing')
+        }
+        
+        const data = await response.json()
+        if (data.success) {
+            services.value = data.data.services
+            cityCurrency.value = data.data.currency || 'USD'
+            
+            // Cache the result
+            pricingCache.set(cacheKey, {
+                data: data.data.services,
+                currency: data.data.currency || 'USD',
+                timestamp: now
+            })
+            pricingError.value = false
+        } else {
+            throw new Error('Invalid pricing data')
+        }
+    } catch (error) {
+        console.error('Error fetching city pricing:', error)
+        pricingError.value = true
+        services.value = []
+    } finally {
+        loadingPricing.value = false
+    }
+}
+
+// Watch for city changes to fetch pricing
+watch(() => form.city_id, async (newCity) => {
+    if (newCity) {
+        await fetchCityPricing()
+    }
+})
+
+// Watch for date, hours, or city changes to update availability
+watch([() => form.date, () => form.hours, () => form.city_id], async () => {
+    if (form.date && form.hours && form.city_id) {
         await checkAvailability()
         
         // After checking availability, clear the selected time if it's no longer available
@@ -730,13 +787,6 @@ const submitBooking = () => {
     })
 }
 
-// Date picker helper
-const dateInput = ref(null)
-const openDatePicker = () => {
-    if (dateInput.value) {
-        dateInput.value.showPicker()
-    }
-}
 
 // Phone input handler - only allow numbers and common phone characters
 const handlePhoneInput = (event) => {

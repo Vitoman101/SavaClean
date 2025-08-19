@@ -34,9 +34,10 @@ class TelegramNotificationService
                 'token_expires_at' => now()->addMinutes(15), // Token expires in 15 minutes
             ]);
 
-            // Generate confirmation URLs
-            $confirmUrl = url("/confirm-booking/{$token}");
-            $rejectUrl = url("/reject-booking/{$token}");
+            // Generate confirmation URLs - use savaclean.com for Telegram buttons
+            $baseUrl = 'https://savaclean.com';
+            $confirmUrl = $baseUrl . "/confirm-booking/{$token}";
+            $rejectUrl = $baseUrl . "/reject-booking/{$token}";
 
             // Prepare message
             $message = $this->buildAssignmentMessage($booking, $confirmUrl, $rejectUrl);
@@ -51,9 +52,16 @@ class TelegramNotificationService
                 }
             }
 
-            // Send message via Telegram
+            // Send message via Telegram with inline keyboard buttons
             if ($cleaner->telegram_phone && $cleaner->telegram_phone !== 'PLACEHOLDER_CHAT_ID') {
-                return $this->sendTelegramMessage($cleaner->telegram_phone, $message);
+                // Always use inline keyboard buttons with savaclean.com URLs
+                $inlineKeyboard = [
+                    [
+                        ['text' => '✅ ACCEPT JOB', 'url' => $confirmUrl],
+                        ['text' => '❌ REJECT JOB', 'url' => $rejectUrl]
+                    ]
+                ];
+                return $this->sendTelegramMessage($cleaner->telegram_phone, $message, $inlineKeyboard);
             } else {
                 Log::warning("Cleaner #{$cleaner->id} has no valid Telegram chat ID. Phone: {$cleaner->phone}");
                 return false;
@@ -73,7 +81,6 @@ class TelegramNotificationService
         $serviceType = match($booking->service_type) {
             'basic' => 'Basic Cleaning',
             'deep' => 'Deep Cleaning',
-            'moveinout' => 'Move-in/Move-out Cleaning',
             default => 'Cleaning Service'
         };
 
@@ -81,37 +88,50 @@ class TelegramNotificationService
         $booking->load('city');
         $cityName = $booking->city ? $booking->city->display_name : 'Unknown City';
 
-        return "🧹 *New Cleaning Assignment!*\n\n" .
-               "🏙️ *City:* {$cityName}\n" .
-               "📋 *Service:* {$serviceType}\n" .
-               "📅 *Date:* {$booking->date->format('l, M j, Y')}\n" .
-               "⏰ *Time:* {$booking->time}\n" .
-               "⏱️ *Duration:* {$booking->hours} hours\n" .
-               "📍 *Address:* {$booking->address}\n" .
-               "💰 *Payment:* \${$booking->total_price}\n\n" .
-               ($booking->instructions ? "📝 *Instructions:* {$booking->instructions}\n\n" : "") .
-               "Please respond within 15 minutes:\n\n" .
-               "✅ [ACCEPT JOB]({$confirmUrl})\n\n" .
-               "❌ [REJECT JOB]({$rejectUrl})\n\n" .
-               "_This link expires in 15 minutes_";
+        $message = "🧹 *New Cleaning Assignment!*" . PHP_EOL . PHP_EOL;
+        $message .= "🏙️ *City:* {$cityName}" . PHP_EOL;
+        $message .= "📋 *Service:* {$serviceType}" . PHP_EOL;
+        $message .= "📅 *Date:* " . $booking->date->format('l, M j, Y') . PHP_EOL;
+        $message .= "⏰ *Time:* {$booking->time}" . PHP_EOL;
+        $message .= "⏱️ *Duration:* {$booking->hours} hours" . PHP_EOL;
+        $message .= "📍 *Address:* {$booking->address}" . PHP_EOL;
+        $message .= "💰 *Payment:* $" . $booking->total_price . PHP_EOL . PHP_EOL;
+        
+        if ($booking->instructions) {
+            $message .= "📝 *Instructions:* {$booking->instructions}" . PHP_EOL . PHP_EOL;
+        }
+        
+        $message .= "⚡ *Please respond within 15 minutes*" . PHP_EOL;
+        $message .= "_Use the buttons below to accept or reject this job_";
+        
+        return $message;
     }
 
     /**
      * Send message via Telegram Bot API
      */
-    public function sendTelegramMessage(string $phoneNumber, string $message): bool
+    public function sendTelegramMessage(string $phoneNumber, string $message, ?array $inlineKeyboard = null): bool
     {
         try {
             // First, we need to get the chat_id for the phone number
             // For simplicity, we'll assume the phone number is the chat_id
             // In real implementation, you'd need to handle this properly
             
-            $response = Http::post("{$this->baseUrl}/sendMessage", [
+            $params = [
                 'chat_id' => $phoneNumber,
                 'text' => $message,
                 'parse_mode' => 'Markdown',
                 'disable_web_page_preview' => true,
-            ]);
+            ];
+
+            // Add inline keyboard if provided
+            if ($inlineKeyboard) {
+                $params['reply_markup'] = json_encode([
+                    'inline_keyboard' => $inlineKeyboard
+                ]);
+            }
+            
+            $response = Http::post("{$this->baseUrl}/sendMessage", $params);
 
             if ($response->successful()) {
                 Log::info("Telegram message sent successfully to {$phoneNumber}");
@@ -139,21 +159,29 @@ class TelegramNotificationService
         $cleaner = $assignment->cleaner;
         $booking = $assignment->booking;
 
-        $confirmUrl = url("/confirm-booking/{$assignment->confirmation_token}");
-        $rejectUrl = url("/reject-booking/{$assignment->confirmation_token}");
+        // Use savaclean.com for Telegram button URLs
+        $baseUrl = 'https://savaclean.com';
+        $confirmUrl = $baseUrl . "/confirm-booking/{$assignment->confirmation_token}";
+        $rejectUrl = $baseUrl . "/reject-booking/{$assignment->confirmation_token}";
 
-        $message = "🔔 *REMINDER: Pending Job Assignment*\n\n" .
-                   "You have a pending cleaning job that expires soon!\n\n" .
-                   "📋 *Service:* {$booking->service_type}\n" .
-                   "📅 *Date:* {$booking->date->format('M j, Y')}\n" .
-                   "⏰ *Time:* {$booking->time}\n" .
-                   "📍 *Location:* {$booking->address}\n\n" .
-                   "Please respond now:\n\n" .
-                   "✅ [ACCEPT JOB]({$confirmUrl})\n\n" .
-                   "❌ [REJECT JOB]({$rejectUrl})\n\n" .
-                   "_Expires in " . \Carbon\Carbon::parse($assignment->token_expires_at)->diffForHumans() . "_";
-
-        return $this->sendTelegramMessage($cleaner->telegram_phone, $message);
+        $message = "🔔 *REMINDER: Pending Job Assignment*" . PHP_EOL . PHP_EOL;
+        $message .= "You have a pending cleaning job that expires soon!" . PHP_EOL . PHP_EOL;
+        $message .= "📋 *Service:* {$booking->service_type}" . PHP_EOL;
+        $message .= "📅 *Date:* " . $booking->date->format('M j, Y') . PHP_EOL;
+        $message .= "⏰ *Time:* {$booking->time}" . PHP_EOL;
+        $message .= "📍 *Location:* {$booking->address}" . PHP_EOL . PHP_EOL;
+        $message .= "⏳ _Expires in " . \Carbon\Carbon::parse($assignment->token_expires_at)->diffForHumans() . "_" . PHP_EOL . PHP_EOL;
+        $message .= "*Please respond now using the buttons below*";
+        
+        // Always use inline keyboard buttons with savaclean.com URLs
+        $inlineKeyboard = [
+            [
+                ['text' => '✅ ACCEPT JOB', 'url' => $confirmUrl],
+                ['text' => '❌ REJECT JOB', 'url' => $rejectUrl]
+            ]
+        ];
+        
+        return $this->sendTelegramMessage($cleaner->telegram_phone, $message, $inlineKeyboard);
     }
 
     /**

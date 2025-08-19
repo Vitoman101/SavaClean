@@ -15,6 +15,7 @@ class CommissionRecord extends Model
         'platform_commission',
         'cleaner_earnings',
         'commission_rate',
+        'currency',
         'status',
         'processed_at',
     ];
@@ -48,6 +49,7 @@ class CommissionRecord extends Model
         $totalAmount = $booking->total_price;
         $platformCommission = $totalAmount * ($commissionRate / 100);
         $cleanerEarnings = $totalAmount - $platformCommission;
+        $currency = $booking->city ? $booking->city->currency : 'USD';
 
         return self::create([
             'booking_id' => $booking->id,
@@ -56,6 +58,7 @@ class CommissionRecord extends Model
             'platform_commission' => $platformCommission,
             'cleaner_earnings' => $cleanerEarnings,
             'commission_rate' => $commissionRate,
+            'currency' => $currency,
             'status' => 'pending',
         ]);
     }

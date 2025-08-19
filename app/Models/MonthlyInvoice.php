@@ -17,6 +17,7 @@ class MonthlyInvoice extends Model
         'total_earnings',
         'total_commission',
         'total_jobs',
+        'currency',
         'status',
         'generated_at',
         'sent_at',
@@ -70,5 +71,17 @@ class MonthlyInvoice extends Model
                 'status' => 'viewed'
             ]);
         }
+    }
+
+    public function formatPrice($amount): string
+    {
+        $currencySymbols = [
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£'
+        ];
+        
+        $symbol = $currencySymbols[$this->currency] ?? $this->currency;
+        return $symbol . number_format($amount, 2);
     }
 }

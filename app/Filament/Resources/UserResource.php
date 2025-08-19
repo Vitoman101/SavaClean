@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
 use App\Models\User;
+use App\Models\City;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -61,7 +62,16 @@ class UserResource extends Resource
                                 'admin' => 'Admin',
                             ])
                             ->default('client')
-                            ->helperText('Admin: Full access, Client: Can book services, Cleaner: Can view assigned jobs'),
+                            ->helperText('Admin: Full access, Client: Can book services, Cleaner: Can view assigned jobs')
+                            ->reactive(),
+                        Forms\Components\Select::make('city_id')
+                            ->label('Assigned City')
+                            ->options(fn() => City::active()->ordered()->pluck('name', 'id'))
+                            ->searchable()
+                            ->placeholder('Select a city')
+                            ->helperText('Required for cleaners - determines which bookings they can be assigned to')
+                            ->visible(fn(callable $get) => $get('role') === 'cleaner')
+                            ->required(fn(callable $get) => $get('role') === 'cleaner'),
                         Forms\Components\TextInput::make('password')
                             ->password()
                             ->dehydrateStateUsing(fn ($state) => Hash::make($state))
@@ -69,6 +79,12 @@ class UserResource extends Resource
                             ->required(fn (string $context): bool => $context === 'create')
                             ->minLength(8)
                             ->helperText('Leave blank to keep current password when editing'),
+                        Forms\Components\TextInput::make('telegram_phone')
+                            ->label('Telegram Phone')
+                            ->tel()
+                            ->placeholder('+1234567890')
+                            ->helperText('Phone number for Telegram notifications (admins only)')
+                            ->maxLength(20),
                         Forms\Components\DateTimePicker::make('email_verified_at')
                             ->label('Email Verified At')
                             ->helperText('Set this to mark email as verified'),
@@ -105,8 +121,24 @@ class UserResource extends Resource
                     }),
                     
                 Tables\Columns\TextColumn::make('city')
+                    ->label('Registration City')
                     ->searchable()
                     ->toggleable(),
+                    
+                Tables\Columns\TextColumn::make('assignedCity.name')
+                    ->label('Assigned City')
+                    ->badge()
+                    ->color('info')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable()
+                    ->placeholder('Not assigned'),
+                    
+                Tables\Columns\TextColumn::make('telegram_phone')
+                    ->label('Telegram')
+                    ->searchable()
+                    ->toggleable()
+                    ->placeholder('Not set'),
                     
                 Tables\Columns\IconColumn::make('email_verified_at')
                     ->label('Verified')
