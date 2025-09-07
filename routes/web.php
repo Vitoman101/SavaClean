@@ -11,6 +11,13 @@ use Inertia\Inertia;
 Route::get('/', fn () => Inertia::render('Welcome'));
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
+Route::get('/language/{locale}', function ($locale) {
+    if (in_array($locale, ['en', 'sr'])) {
+        return redirect()->back()->withCookie(cookie('locale', $locale, 60 * 24 * 365));
+    }
+    return redirect()->back();
+})->name('language.switch');
+
 Route::middleware('auth')->group(function () {
     // Client-only routes (restricted from cleaners)
     Route::middleware(['restrict.cleaners', 'client.verified'])->group(function () {
@@ -45,7 +52,7 @@ Route::middleware('auth')->group(function () {
                         }
                     ];
                 });
-            
+
             return Inertia::render('Dashboard', [
                 'user' => auth()->user(),
                 'recentBookings' => $recentBookings
@@ -55,12 +62,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
     });
-    
+
     // Shared routes (available to all authenticated users)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    
+
     // Cleaner-only routes
     Route::middleware('cleaner.only')->group(function () {
         Route::get('/cleaner/dashboard', [CleanerController::class, 'dashboard'])->name('cleaner.dashboard');

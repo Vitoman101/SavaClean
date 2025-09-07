@@ -45,7 +45,7 @@ class CommissionRecordResource extends Resource
                 Forms\Components\TextInput::make('commission_rate')
                     ->numeric()
                     ->suffix('%')
-                    ->default(25.00)
+                    ->default(20.00)
                     ->required(),
                 Forms\Components\TextInput::make('platform_commission')
                     ->numeric()

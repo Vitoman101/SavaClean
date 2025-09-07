@@ -51,8 +51,7 @@ class ProcessExpiredAssignments implements ShouldQueue
                 // Try to reassign to another cleaner (suppress notifications to avoid duplicates)
                 $newAssignment = $assignmentService->reassignBooking(
                     $assignment->booking, 
-                    $assignment->cleaner,
-                    true
+                    $assignment->cleaner
                 );
 
                 if ($newAssignment) {

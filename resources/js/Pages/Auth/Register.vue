@@ -5,8 +5,12 @@ import TextInput from '@/Components/TextInput.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, computed, reactive } from 'vue';
+import { useTranslations } from '@/Composables/useTranslations';
+
+const { t } = useTranslations();
 
 const currentStep = ref(1);
+const showTermsModal = ref(false);
 const totalSteps = 2;
 
 const form = useForm({
@@ -39,61 +43,61 @@ const validateStep1 = () => {
     
     // First name validation
     if (!form.first_name.trim()) {
-        step1Errors.first_name = 'First name is required';
+        step1Errors.first_name = t('register.validation.first_name_required');
         hasErrors = true;
     } else if (form.first_name.length > 255) {
-        step1Errors.first_name = 'First name must not exceed 255 characters';
+        step1Errors.first_name = t('register.validation.first_name_max');
         hasErrors = true;
     }
     
     // Last name validation
     if (!form.last_name.trim()) {
-        step1Errors.last_name = 'Last name is required';
+        step1Errors.last_name = t('register.validation.last_name_required');
         hasErrors = true;
     } else if (form.last_name.length > 255) {
-        step1Errors.last_name = 'Last name must not exceed 255 characters';
+        step1Errors.last_name = t('register.validation.last_name_max');
         hasErrors = true;
     }
     
     // Email validation
     if (!form.email.trim()) {
-        step1Errors.email = 'Email is required';
+        step1Errors.email = t('register.validation.email_required');
         hasErrors = true;
     } else {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(form.email)) {
-            step1Errors.email = 'Please enter a valid email address';
+            step1Errors.email = t('register.validation.email_invalid');
             hasErrors = true;
         } else if (form.email.length > 255) {
-            step1Errors.email = 'Email must not exceed 255 characters';
+            step1Errors.email = t('register.validation.email_max');
             hasErrors = true;
         }
     }
     
     // Phone validation
     if (!form.phone.trim()) {
-        step1Errors.phone = 'Phone number is required';
+        step1Errors.phone = t('register.validation.phone_required');
         hasErrors = true;
     } else if (form.phone.length > 20) {
-        step1Errors.phone = 'Phone number must not exceed 20 characters';
+        step1Errors.phone = t('register.validation.phone_max');
         hasErrors = true;
     }
     
     // Password validation
     if (!form.password) {
-        step1Errors.password = 'Password is required';
+        step1Errors.password = t('register.validation.password_required');
         hasErrors = true;
     } else if (form.password.length < 8) {
-        step1Errors.password = 'Password must be at least 8 characters long';
+        step1Errors.password = t('register.validation.password_min');
         hasErrors = true;
     }
     
     // Password confirmation validation
     if (!form.password_confirmation) {
-        step1Errors.password_confirmation = 'Password confirmation is required';
+        step1Errors.password_confirmation = t('register.validation.password_confirmation_required');
         hasErrors = true;
     } else if (form.password !== form.password_confirmation) {
-        step1Errors.password_confirmation = 'Passwords do not match';
+        step1Errors.password_confirmation = t('register.validation.passwords_not_match');
         hasErrors = true;
     }
     
@@ -132,16 +136,16 @@ const submit = () => {
 
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
-        <Head title="Register" />
+        <Head :title="t('register.title')" />
         
         <!-- Navigation -->
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <Link href="/" class="flex items-center space-x-2">
-                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-16 w-auto" />
+                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-10 md:h-14 w-auto" />
                 </Link>
                 <div class="space-x-4">
-                    <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">Login</Link>
+                    <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">{{ t('nav.login') }}</Link>
                 </div>
             </div>
         </nav>
@@ -153,15 +157,15 @@ const submit = () => {
                 <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-4 sm:p-6 md:p-8 border border-white/20 overflow-hidden flex flex-col">
                     <!-- Header -->
                     <div class="text-center mb-4 sm:mb-6">
-                        <h2 class="text-xl sm:text-2xl font-bold text-primary-500 mb-1">Create Your Account</h2>
-                        <p class="text-slate-600 text-sm">Join SavaClean and book your first cleaning today</p>
+                        <h2 class="text-xl sm:text-2xl font-bold text-primary-500 mb-1">{{ t('register.header') }}</h2>
+                        <p class="text-slate-600 text-sm">{{ t('register.subtitle') }}</p>
                     </div>
 
                     <!-- Progress Bar -->
                     <div class="mb-4 sm:mb-6">
                         <div class="flex items-center justify-between text-sm text-slate-600 mb-2">
-                            <span :class="currentStep >= 1 ? 'text-primary-500 font-medium' : ''">Personal Info</span>
-                            <span :class="currentStep >= 2 ? 'text-primary-500 font-medium' : ''">Service Address</span>
+                            <span :class="currentStep >= 1 ? 'text-primary-500 font-medium' : ''">{{ t('register.steps.personal_info') }}</span>
+                            <span :class="currentStep >= 2 ? 'text-primary-500 font-medium' : ''">{{ t('register.steps.service_address') }}</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">
                             <div 
@@ -170,7 +174,7 @@ const submit = () => {
                             ></div>
                         </div>
                         <div class="text-center mt-2 text-sm text-slate-500">
-                            Step {{ currentStep }} of {{ totalSteps }}
+{{ t('register.steps.step_counter', { current: currentStep, total: totalSteps }) }}
                         </div>
                     </div>
 
@@ -181,17 +185,17 @@ const submit = () => {
                             :style="{ transform: `translateX(-${(currentStep - 1) * 100}%)` }"
                         >
                             <!-- Step 1: Personal Information -->
-                            <div class="w-full flex-shrink-0 flex flex-col">
+                            <div class="w-full flex-shrink-0 flex flex-col" :inert="currentStep !== 1">
                                 <div class="space-y-3 sm:space-y-4 flex-1 px-1">
                                     <div class="text-center mb-3 sm:mb-4">
-                                        <h3 class="text-base sm:text-lg font-semibold text-primary-500">Personal Information</h3>
-                                        <p class="text-slate-600 text-sm">Tell us about yourself</p>
+                                        <h3 class="text-base sm:text-lg font-semibold text-primary-500">{{ t('register.step1.title') }}</h3>
+                                        <p class="text-slate-600 text-sm">{{ t('register.step1.subtitle') }}</p>
                                     </div>
 
                                     <!-- Name Row -->
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <InputLabel for="first_name" value="First Name" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="first_name" :value="t('register.step1.first_name')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="first_name"
                                                 type="text"
@@ -200,13 +204,13 @@ const submit = () => {
                                                 required
                                                 autofocus
                                                 autocomplete="given-name"
-                                                placeholder="John"
+                                                :placeholder="t('register.step1.first_name_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.first_name || form.errors.first_name" />
                                         </div>
 
                                         <div>
-                                            <InputLabel for="last_name" value="Last Name" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="last_name" :value="t('register.step1.last_name')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="last_name"
                                                 type="text"
@@ -214,7 +218,7 @@ const submit = () => {
                                                 v-model="form.last_name"
                                                 required
                                                 autocomplete="family-name"
-                                                placeholder="Doe"
+                                                :placeholder="t('register.step1.last_name_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.last_name || form.errors.last_name" />
                                         </div>
@@ -223,7 +227,7 @@ const submit = () => {
                                     <!-- Contact Row -->
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <InputLabel for="email" value="Email" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="email" :value="t('register.step1.email')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="email"
                                                 type="email"
@@ -231,13 +235,13 @@ const submit = () => {
                                                 v-model="form.email"
                                                 required
                                                 autocomplete="email"
-                                                placeholder="john@example.com"
+                                                :placeholder="t('register.step1.email_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.email || form.errors.email" />
                                         </div>
 
                                         <div>
-                                            <InputLabel for="phone" value="Phone Number" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="phone" :value="t('register.step1.phone')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="phone"
                                                 type="tel"
@@ -245,7 +249,7 @@ const submit = () => {
                                                 v-model="form.phone"
                                                 required
                                                 autocomplete="tel"
-                                                placeholder="+1 (555) 123-4567"
+                                                :placeholder="t('register.step1.phone_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.phone || form.errors.phone" />
                                         </div>
@@ -254,7 +258,7 @@ const submit = () => {
                                     <!-- Password Section -->
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <InputLabel for="password" value="Password" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="password" :value="t('register.step1.password')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="password"
                                                 type="password"
@@ -262,14 +266,14 @@ const submit = () => {
                                                 v-model="form.password"
                                                 required
                                                 autocomplete="new-password"
-                                                placeholder="••••••••"
+                                                :placeholder="t('register.step1.password_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.password || form.errors.password" />
-                                            <p class="text-sm text-slate-500 mt-1">Password must be at least 8 characters long</p>
+                                            <p class="text-sm text-slate-500 mt-1">{{ t('register.step1.password_help') }}</p>
                                         </div>
 
                                         <div>
-                                            <InputLabel for="password_confirmation" value="Confirm Password" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="password_confirmation" :value="t('register.step1.password_confirmation')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="password_confirmation"
                                                 type="password"
@@ -277,7 +281,7 @@ const submit = () => {
                                                 v-model="form.password_confirmation"
                                                 required
                                                 autocomplete="new-password"
-                                                placeholder="••••••••"
+                                                :placeholder="t('register.step1.password_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="step1Errors.password_confirmation || form.errors.password_confirmation" />
                                         </div>
@@ -293,7 +297,7 @@ const submit = () => {
                                         class="px-6 sm:px-8 py-2.5 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 min-w-[120px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="!isStep1Valid"
                                     >
-                                        <span>Continue</span>
+                                        <span>{{ t('register.step1.continue') }}</span>
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -302,15 +306,15 @@ const submit = () => {
                             </div>
 
                             <!-- Step 2: Service Address -->
-                            <div class="w-full flex-shrink-0 flex flex-col">
+                            <div class="w-full flex-shrink-0 flex flex-col" :inert="currentStep !== 2">
                                 <div class="space-y-3 sm:space-y-4 flex-1 px-1">
                                     <div class="text-center mb-3 sm:mb-4">
-                                        <h3 class="text-base sm:text-lg font-semibold text-primary-500">Service Address</h3>
-                                        <p class="text-slate-600 text-sm">Where should we clean?</p>
+                                        <h3 class="text-base sm:text-lg font-semibold text-primary-500">{{ t('register.step2.title') }}</h3>
+                                        <p class="text-slate-600 text-sm">{{ t('register.step2.subtitle') }}</p>
                                     </div>
 
                                     <div>
-                                        <InputLabel for="address" value="Street Address" class="text-primary-500 font-medium mb-1" />
+                                        <InputLabel for="address" :value="t('register.step2.address')" class="text-primary-500 font-medium mb-1" />
                                         <TextInput
                                             id="address"
                                             type="text"
@@ -318,14 +322,14 @@ const submit = () => {
                                             v-model="form.address"
                                             required
                                             autocomplete="street-address"
-                                            placeholder="123 Main Street, Apt 4B"
+                                            :placeholder="t('register.step2.address_placeholder')"
                                         />
                                         <InputError class="mt-1" :message="form.errors.address" />
                                     </div>
 
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <InputLabel for="city" value="City" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="city" :value="t('register.step2.city')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="city"
                                                 type="text"
@@ -333,13 +337,13 @@ const submit = () => {
                                                 v-model="form.city"
                                                 required
                                                 autocomplete="address-level2"
-                                                placeholder="New York"
+                                                :placeholder="t('register.step2.city_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="form.errors.city" />
                                         </div>
 
                                         <div>
-                                            <InputLabel for="zip_code" value="ZIP Code" class="text-primary-500 font-medium mb-1" />
+                                            <InputLabel for="zip_code" :value="t('register.step2.zip_code')" class="text-primary-500 font-medium mb-1" />
                                             <TextInput
                                                 id="zip_code"
                                                 type="text"
@@ -347,7 +351,7 @@ const submit = () => {
                                                 v-model="form.zip_code"
                                                 required
                                                 autocomplete="postal-code"
-                                                placeholder="10001"
+                                                :placeholder="t('register.step2.zip_code_placeholder')"
                                             />
                                             <InputError class="mt-1" :message="form.errors.zip_code" />
                                         </div>
@@ -362,10 +366,10 @@ const submit = () => {
                                             class="mt-1 rounded border-gray-300 text-primary-500 focus:ring-secondary-300" 
                                         />
                                         <label for="terms" class="ms-3 text-sm text-slate-600">
-                                            I agree to the 
-                                            <Link href="#" class="text-primary-500 hover:text-secondary-300 font-medium">Terms of Service</Link>
-                                            and 
-                                            <Link href="#" class="text-primary-500 hover:text-secondary-300 font-medium">Privacy Policy</Link>
+                                            {{ t('register.step2.terms_text') }} 
+                                            <button @click.prevent="showTermsModal = true" class="text-primary-500 hover:text-secondary-300 font-medium underline">{{ t('register.step2.terms_of_service') }}</button>
+                                            {{ t('register.step2.and') }} 
+                                            <button @click.prevent="showTermsModal = true" class="text-primary-500 hover:text-secondary-300 font-medium underline">{{ t('register.step2.privacy_policy') }}</button>
                                         </label>
                                     </div>
                                     <InputError class="mt-2" :message="form.errors.terms_accepted" />
@@ -381,7 +385,7 @@ const submit = () => {
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                         </svg>
-                                        <span>Back</span>
+                                        <span>{{ t('register.step2.back') }}</span>
                                     </button>
 
                                     <button
@@ -390,13 +394,13 @@ const submit = () => {
                                         class="px-6 sm:px-8 py-2.5 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-w-[120px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="form.processing || !form.terms_accepted"
                                     >
-                                        <span v-if="!form.processing" class="flex items-center justify-center">Create Account</span>
+                                        <span v-if="!form.processing" class="flex items-center justify-center">{{ t('register.step2.create_account') }}</span>
                                         <span v-else class="flex items-center justify-center">
                                             <svg class="animate-spin -ml-1 mr-3 h-3 w-3 sm:h-4 sm:w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
-                                            Creating...
+                                            {{ t('register.step2.creating') }}
                                         </span>
                                     </button>
                                 </div>
@@ -407,14 +411,33 @@ const submit = () => {
                     <!-- Login Link -->
                     <div class="text-center mt-3 sm:mt-4">
                         <p class="text-slate-600 text-sm">
-                            Already have an account? 
+                            {{ t('register.already_have_account') }} 
                             <Link :href="route('login')" class="text-primary-500 hover:text-secondary-300 font-medium transition-colors">
-                                Sign in
+                                {{ t('register.sign_in') }}
                             </Link>
                         </p>
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div v-if="showTermsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" @click="showTermsModal = false">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] flex flex-col" @click.stop>
+            <div class="p-6 border-b">
+                <h3 class="text-lg font-bold text-primary-500">{{ t('register.step2.terms_of_service') }}</h3>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div class="text-slate-600 space-y-4 whitespace-pre-line">
+                    <div v-html="t('register.step2.terms_content').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')"></div>
+                </div>
+            </div>
+            <div class="p-6 border-t text-right">
+                <button @click="showTermsModal = false" class="bg-primary-500 text-white px-6 py-2 rounded hover:bg-primary-600 transition-colors">
+                    Close
+                </button>
             </div>
         </div>
     </div>

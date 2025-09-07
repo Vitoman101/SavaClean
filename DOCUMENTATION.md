@@ -109,7 +109,7 @@ savaclean/
 - **Token-based confirmation** via email/SMS links
 
 ### 3. Commission & Billing
-- **Automatic commission tracking** (25% platform, 75% cleaner)
+- **Automatic commission tracking** (20% platform, 80% cleaner)
 - **Monthly invoice generation** with signed URLs
 - **Invoice status tracking**: draft → generated → sent → viewed → paid
 - **Bulk payment marking** functionality

@@ -63,6 +63,16 @@
             font-weight: bold;
             color: #4CAF50;
         }
+        .commission-highlight {
+            background-color: #ff9800;
+            color: #000 !important;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(255, 152, 0, 0.3);
+            border: 2px solid #f57c00;
+        }
         .line-items {
             margin-bottom: 30px;
         }
@@ -159,11 +169,11 @@
                 <div class="value">{{ $invoice->formatPrice($invoice->total_earnings + $invoice->total_commission) }}</div>
             </div>
             <div class="summary-item">
-                <div class="label">Platform Commission (25%)</div>
-                <div class="value">{{ $invoice->formatPrice($invoice->total_commission) }}</div>
+                <div class="label">Platform Commission (20%)</div>
+                <div class="value commission-highlight">{{ $invoice->formatPrice($invoice->total_commission) }}</div>
             </div>
             <div class="summary-item">
-                <div class="label">Your Earnings (75%)</div>
+                <div class="label">Your Earnings (80%)</div>
                 <div class="value">{{ $invoice->formatPrice($invoice->total_earnings) }}</div>
             </div>
         </div>
@@ -177,7 +187,7 @@
                     <th>Date</th>
                     <th>Service Type</th>
                     <th>Total Amount</th>
-                    <th>Commission (25%)</th>
+                    <th>Commission (20%)</th>
                     <th>Your Earnings</th>
                 </tr>
             </thead>

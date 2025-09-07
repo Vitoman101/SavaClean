@@ -1,21 +1,21 @@
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50">
-        <Head title="Booking History" />
+        <Head :title="t('bookings.title')" />
         
         <!-- Header -->
         <div class="backdrop-blur-sm border-b border-white/20">
             <div class="container mx-auto px-6 py-6">
                 <div class="flex justify-between items-center">
                     <div>
-                        <h1 class="text-3xl font-bold text-primary">Booking History</h1>
-                        <p class="text-base-content/70 mt-1">View all your past and upcoming bookings</p>
+                        <h1 class="text-3xl font-bold text-primary">{{ t('bookings.title') }}</h1>
+                        <p class="text-base-content/70 mt-1">{{ t('bookings.subtitle') }}</p>
                     </div>
                     <div class="flex items-center space-x-4 pr-2 sm:pr-0">
                         <Link href="/booking" class="btn btn-primary">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
-                            New Booking
+                            <span class="hidden sm:inline">{{ t('bookings.new_booking') }}</span>
                         </Link>
                     </div>
                 </div>
@@ -27,19 +27,19 @@
             <!-- Bookings Table -->
             <div class="card bg-white/80 backdrop-blur-sm shadow-xl border border-white/20">
                 <div class="card-body">
-                    <h2 class="card-title text-primary mb-4">Your Bookings</h2>
+                    <h2 class="card-title text-primary mb-4">{{ t('bookings.your_bookings') }}</h2>
                     
                     <div class="overflow-x-auto">
                         <table class="table">
                             <!-- Table Header -->
                             <thead>
                                 <tr>
-                                    <th class="w-12 sm:w-auto">ID</th>
-                                    <th>Service</th>
-                                    <th class="hidden sm:table-cell">Date & Time</th>
-                                    <th class="hidden lg:table-cell">Duration</th>
-                                    <th class="w-20 sm:w-auto">Status</th>
-                                    <th class="hidden sm:table-cell">Total</th>
+                                    <th class="w-12 sm:w-auto">{{ t('bookings.table_headers.id') }}</th>
+                                    <th>{{ t('bookings.table_headers.service') }}</th>
+                                    <th class="hidden sm:table-cell">{{ t('bookings.table_headers.date_time') }}</th>
+                                    <th class="hidden lg:table-cell">{{ t('bookings.table_headers.duration') }}</th>
+                                    <th class="w-20 sm:w-auto">{{ t('bookings.table_headers.status') }}</th>
+                                    <th class="hidden sm:table-cell">{{ t('bookings.table_headers.total') }}</th>
                                 </tr>
                             </thead>
                             
@@ -97,16 +97,20 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
                             </div>
-                            <h3 class="text-xl font-semibold text-primary mb-2">No bookings yet</h3>
-                            <p class="text-slate-600 mb-4">Start by booking your first cleaning service</p>
-                            <Link href="/booking" class="btn btn-primary">Book Now</Link>
+                            <h3 class="text-xl font-semibold text-primary mb-2">{{ t('bookings.empty_state.title') }}</h3>
+                            <p class="text-slate-600 mb-4">{{ t('bookings.empty_state.subtitle') }}</p>
+                            <Link href="/booking" class="btn btn-primary">{{ t('bookings.empty_state.book_now') }}</Link>
                         </div>
                     </div>
                     
                     <!-- Pagination -->
                     <div v-if="bookings.length > 0" class="flex justify-between items-center mt-6">
                         <div class="text-sm text-slate-600">
-                            Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to {{ Math.min(currentPage * itemsPerPage, totalBookings) }} of {{ totalBookings }} bookings
+                            {{ t('bookings.pagination.showing', { 
+                                start: (currentPage - 1) * itemsPerPage + 1,
+                                end: Math.min(currentPage * itemsPerPage, totalBookings),
+                                total: totalBookings
+                            }) }}
                         </div>
                         <div class="join">
                             <button 
@@ -149,13 +153,13 @@
                     </button>
                 </form>
                 
-                <h3 class="font-bold text-lg text-primary mb-4">Booking Details</h3>
+                <h3 class="font-bold text-lg text-primary mb-4">{{ t('bookings.modal.title') }}</h3>
                 
                 <div v-if="selectedBooking" class="space-y-4">
                     <!-- Booking ID and Status -->
                     <div class="flex justify-between items-start">
                         <div>
-                            <p class="text-sm text-slate-600">Booking ID</p>
+                            <p class="text-sm text-slate-600">{{ t('bookings.modal.booking_id') }}</p>
                             <p class="font-mono font-semibold">#{{ selectedBooking.id }}</p>
                         </div>
                         <div class="badge text-lg px-4 py-3" :class="{
@@ -177,10 +181,10 @@
                             <div class="text-4xl">{{ selectedBooking.service.icon }}</div>
                             <div class="flex-1">
                                 <h4 class="font-semibold text-lg">{{ selectedBooking.service.name }}</h4>
-                                <p class="text-sm text-slate-600">Duration: {{ selectedBooking.hours }} hours</p>
+                                <p class="text-sm text-slate-600">{{ t('bookings.modal.duration_text', { hours: selectedBooking.hours }) }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-sm text-slate-600">Total Amount</p>
+                                <p class="text-sm text-slate-600">{{ t('bookings.modal.total_amount') }}</p>
                                 <p class="font-bold text-xl text-primary">{{ formatPrice(selectedBooking.total, selectedBooking.currency) }}</p>
                             </div>
                         </div>
@@ -189,7 +193,7 @@
                     <!-- Date, Time & Location -->
                     <div class="grid md:grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-slate-600 mb-1">Date & Time</p>
+                            <p class="text-sm text-slate-600 mb-1">{{ t('bookings.modal.date_time') }}</p>
                             <div class="flex items-center space-x-2">
                                 <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -205,7 +209,7 @@
                         </div>
                         
                         <div>
-                            <p class="text-sm text-slate-600 mb-1">Service Address</p>
+                            <p class="text-sm text-slate-600 mb-1">{{ t('bookings.modal.service_address') }}</p>
                             <div class="flex items-start space-x-2">
                                 <svg class="w-5 h-5 text-primary mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
@@ -221,7 +225,7 @@
 
                     <!-- Customer Information (if available) -->
                     <div class="space-y-2">
-                        <p class="text-sm text-slate-600">Customer Information</p>
+                        <p class="text-sm text-slate-600">{{ t('bookings.modal.customer_information') }}</p>
                         <div class="bg-base-200/50 rounded-lg p-4 space-y-2">
                             <div class="flex items-center space-x-2">
                                 <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -246,7 +250,7 @@
 
                     <!-- Special Instructions -->
                     <div v-if="selectedBooking.instructions" class="space-y-2">
-                        <p class="text-sm text-slate-600">Special Instructions</p>
+                        <p class="text-sm text-slate-600">{{ t('bookings.modal.special_instructions') }}</p>
                         <div class="bg-base-200/50 rounded-lg p-4">
                             <p class="text-sm">{{ selectedBooking.instructions }}</p>
                         </div>
@@ -256,13 +260,13 @@
                 <!-- Modal Actions -->
                 <div class="modal-action">
                     <button v-if="selectedBooking?.status === 'Scheduled'" class="btn btn-error btn-outline">
-                        Cancel Booking
+                        {{ t('bookings.modal.cancel_booking') }}
                     </button>
                     <button v-if="selectedBooking?.status === 'Scheduled'" class="btn btn-primary">
-                        Reschedule
+                        {{ t('bookings.modal.reschedule') }}
                     </button>
                     <form method="dialog">
-                        <button class="btn btn-outline">Close</button>
+                        <button class="btn btn-outline">{{ t('bookings.modal.close') }}</button>
                     </form>
                 </div>
             </div>
@@ -284,20 +288,20 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Booking Submitted Successfully!</h3>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ t('bookings.success_modal.title') }}</h3>
                 </div>
 
                 <!-- Content -->
                 <div class="text-center mb-6">
                     <p class="text-gray-600 mb-4">{{ modalData?.message }}</p>
                     <div v-if="modalData?.cleaner_assigned" class="p-3 bg-green-50 rounded-lg mb-4">
-                        <p class="text-sm text-green-700">A cleaner has been assigned and will confirm shortly!</p>
+                        <p class="text-sm text-green-700">{{ t('bookings.success_modal.cleaner_assigned') }}</p>
                     </div>
                     
                     <div v-else class="p-3 bg-blue-50 rounded-lg mb-4">
-                        <p class="text-sm text-blue-700">We're finding the best cleaner for you.</p>
-                        <p class="text-xs text-blue-600 mt-1">You'll be notified when a cleaner accepts your job.</p>
-                        <p class="text-xs text-blue-600">This usually takes 5-15 minutes.</p>
+                        <p class="text-sm text-blue-700">{{ t('bookings.success_modal.finding_cleaner') }}</p>
+                        <p class="text-xs text-blue-600 mt-1">{{ t('bookings.success_modal.notification_info') }}</p>
+                        <p class="text-xs text-blue-600">{{ t('bookings.success_modal.time_estimate') }}</p>
                     </div>
                 </div>
 
@@ -307,7 +311,7 @@
                         @click="closeModal"
                         class="w-full px-6 py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200"
                     >
-                        Continue
+                        {{ t('bookings.success_modal.continue') }}
                     </button>
                 </div>
             </div>
@@ -319,6 +323,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import { ref, computed, onMounted } from 'vue'
 import Dock from '@/Components/Dock.vue'
+import { useTranslations } from '@/Composables/useTranslations'
 
 // Props from backend
 const props = defineProps({
@@ -331,6 +336,8 @@ const props = defineProps({
         required: true
     }
 })
+
+const { t } = useTranslations()
 
 // Currency formatting function
 const formatPrice = (price, currency = 'USD') => {

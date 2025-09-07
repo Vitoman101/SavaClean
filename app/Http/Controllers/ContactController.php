@@ -29,7 +29,7 @@ class ContactController extends Controller
         }
 
         try {
-            Notification::route('mail', 'info@savaclean.com')
+            Notification::route('mail', 'viktor.lekic@savaclean.com')
                 ->notify(new ContactFormSubmission(
                     $request->name,
                     $request->email,

@@ -82,7 +82,7 @@ class SyncBookingStatuses implements ShouldQueue
             
             // Try to assign a cleaner (suppress notifications to avoid duplicates)
             $assignmentService = new CleanerAssignmentService();
-            $assignment = $assignmentService->assignCleanerToBooking($booking, true);
+            $assignment = $assignmentService->assignCleanerToBooking($booking);
             
             if ($assignment) {
                 Log::info("Successfully assigned orphaned booking #{$booking->id} to cleaner #{$assignment->cleaner_id}");

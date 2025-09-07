@@ -188,7 +188,7 @@ class TelegramNotificationService
      * Attempt to get chat ID by looking for recent messages from users
      * This looks for users who recently messaged the bot and tries to match by first name
      */
-    private function getChatIdByPhone(string $phone): ?string
+    public function getChatIdByPhone(string $phone): ?string
     {
         try {
             // Get recent updates from Telegram

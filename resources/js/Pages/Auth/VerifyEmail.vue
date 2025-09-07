@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { useTranslations } from '@/Composables/useTranslations';
+
+const { t } = useTranslations();
 
 const props = defineProps({
     status: {
@@ -21,16 +24,13 @@ const verificationLinkSent = computed(
 
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
-        <Head title="Email Verification" />
-        
+        <Head :title="t('verify_email.title')" />
+
         <!-- Navigation -->
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <Link href="/" class="flex items-center space-x-2">
-                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
-                        <span class="text-white font-bold text-xl">✨</span>
-                    </div>
-                    <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-10 md:h-14 w-auto" />
                 </Link>
             </div>
         </nav>
@@ -45,16 +45,14 @@ const verificationLinkSent = computed(
                         <div class="w-20 h-20 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-full mx-auto flex items-center justify-center shadow-lg mb-4">
                             <span class="text-white text-3xl">📧</span>
                         </div>
-                        <h2 class="text-3xl font-bold text-primary-500 mb-2">Verify Your Email</h2>
-                        <p class="text-slate-600">One more step to get started!</p>
+                        <h2 class="text-3xl font-bold text-primary-500 mb-2">{{ t('verify_email.title') }}</h2>
+                        <p class="text-slate-600">{{ t('verify_email.subtitle') }}</p>
                     </div>
 
                     <!-- Message -->
                     <div class="mb-6 p-4 bg-primary-50 rounded-lg border border-primary-100">
                         <p class="text-sm text-primary-700 leading-relaxed">
-                            Thanks for signing up! Before getting started, could you verify your
-                            email address by clicking on the link we just emailed to you? If you
-                            didn't receive the email, we will gladly send you another.
+                            {{ t('verify_email.message') }}
                         </p>
                     </div>
 
@@ -71,7 +69,7 @@ const verificationLinkSent = computed(
                             </div>
                             <div class="ml-3">
                                 <p class="text-sm font-medium text-green-800">
-                                    A new verification link has been sent to your email address!
+                                    {{ t('verify_email.success_message') }}
                                 </p>
                             </div>
                         </div>
@@ -85,13 +83,13 @@ const verificationLinkSent = computed(
                             :disabled="form.processing"
                             class="w-full bg-gradient-to-r from-primary-500 to-secondary-300 text-white py-3 px-4 rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all duration-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <span v-if="!form.processing">Resend Verification Email</span>
+                            <span v-if="!form.processing">{{ t('verify_email.resend_button') }}</span>
                             <span v-else class="flex items-center justify-center">
                                 <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                Sending...
+                                {{ t('verify_email.sending') }}
                             </span>
                         </button>
 
@@ -102,7 +100,7 @@ const verificationLinkSent = computed(
                                 as="button"
                                 class="text-sm text-slate-600 hover:text-primary-500 font-medium transition-colors"
                             >
-                                Sign out and try a different account
+                                {{ t('verify_email.sign_out_link') }}
                             </Link>
                         </div>
                     </form>
@@ -110,8 +108,8 @@ const verificationLinkSent = computed(
                     <!-- Help Text -->
                     <div class="mt-6 text-center">
                         <p class="text-xs text-slate-500">
-                            Still having trouble? Contact us at 
-                            <a href="mailto:support@savaclean.com" class="text-primary-500 hover:underline">support@savaclean.com</a>
+                            {{ t('verify_email.help_text') }}
+                            <a href="mailto:info@savaclean.com" class="text-primary-500 hover:underline">info@savaclean.com</a>
                         </p>
                     </div>
                 </div>

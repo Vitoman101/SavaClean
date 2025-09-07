@@ -14,50 +14,51 @@
     <nav class="container mx-auto px-6 py-4 relative z-10">
       <div class="flex justify-between items-center">
         <div class="flex items-center space-x-2">
-          <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-16 w-auto" />
+          <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-10 md:h-14 w-auto" />
         </div>
-        <div class="space-x-4">
-          <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">Login</Link>
+        <div class="flex items-center space-x-4">
+          <LanguageSwitcher />
+          <Link :href="route('login')" class="text-slate-600 hover:text-primary-500 font-medium transition-colors">{{ t('nav.login') }}</Link>
           <Link :href="route('register')" class="px-6 py-2 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-lg hover:shadow-lg transition-all">
-            Sign Up
+            {{ t('nav.signup') }}
           </Link>
         </div>
       </div>
     </nav>
 
     <!-- Hero Content - Centered -->
-    <div class="flex-1 flex items-center justify-center relative z-10">
+    <div class="flex-1 flex items-center justify-center relative">
       <div class="container mx-auto px-6">
         <div class="text-center max-w-4xl mx-auto">
           <h1 class="text-6xl font-bold text-primary-500 mb-6 animate-fade-in">
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300">
-              Tap, Schedule, Sparkle
+              {{ t('welcome.hero_title') }}
             </span>
             <br>
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300">
-              i to je to.
+              {{ t('welcome.hero_subtitle') }}
             </span>
           </h1>
           <ul class="text-base text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed text-left list-disc list-inside space-y-3">
-            <li><strong>Tap:</strong> Book now to choose your preferred cleaning service at your own convenience.</li>
-            <li><strong>Schedule:</strong> Pick your dates and duration of cleaning. Fill in the booking details and any special instructions. CleanPro is immediately notified of your booking.</li>
-            <li><strong>Sparkle:</strong> Booking is confirmed. Be stress-free as you wait for your CleanPro to come!</li>
+            <li><strong>{{ t('welcome.tap_title') }}:</strong> {{ t('welcome.tap_desc') }}</li>
+            <li><strong>{{ t('welcome.schedule_title') }}:</strong> {{ t('welcome.schedule_desc') }}</li>
+            <li><strong>{{ t('welcome.sparkle_title') }}:</strong> {{ t('welcome.sparkle_desc') }}</li>
           </ul>
 
           <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 justify-center mb-4">
-            <button class="px-8 py-4 bg-gradient-to-br from-[#38b6ff] via-[#5ac4ff] to-[#a0d8ff] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
-              Basic Cleaning
+            <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#38b6ff] via-[#5ac4ff] to-[#a0d8ff] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
+              {{ t('welcome.basic_cleaning') }}
             </button>
-            <button class="px-8 py-4 bg-gradient-to-br from-[#5ce1e6] via-[#7fe8ed] to-[#b3f3f5] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
-              Deep Cleaning
+            <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#5ce1e6] via-[#7fe8ed] to-[#b3f3f5] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
+              {{ t('welcome.deep_cleaning') }}
             </button>
           </div>
 
           <!-- Airbnb Owner Link -->
           <div class="text-center mb-12">
             <a href="#contact-form" class="text-sm text-slate-600 hover:text-primary-500 transition-colors duration-200 underline-offset-2 hover:underline">
-              Are you an Airbnb host? Click here for special rates
+              {{ t('welcome.airbnb_link') }}
             </a>
           </div>
 
@@ -65,15 +66,15 @@
           <div class="flex flex-wrap justify-center items-center gap-8 text-slate-500">
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Hassle-Free</span>
+              <span>{{ t('welcome.features.hassle_free') }}</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Flexible</span>
+              <span>{{ t('welcome.features.flexible') }}</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="text-secondary-300">✓</span>
-              <span>Affordable</span>
+              <span>{{ t('welcome.features.affordable') }}</span>
             </div>
           </div>
         </div>
@@ -84,8 +85,8 @@
     <!-- FAQ Section -->
     <div class="container mx-auto px-6 py-16">
       <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold text-primary-500 mb-4">Frequently Asked Questions</h2>
-        <p class="text-xl text-slate-600 max-w-2xl mx-auto">E-mail your enquiries or feedback to info@savaclean.com</p>
+        <h2 class="text-4xl font-bold text-primary-500 mb-4">{{ t('welcome.faq_title') }}</h2>
+        <p class="text-xl text-slate-600 max-w-2xl mx-auto">{{ t('welcome.faq_subtitle') }}</p>
       </div>
 
       <div class="max-w-4xl mx-auto">
@@ -93,271 +94,228 @@
           <!-- FAQ Item 1 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(0)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What services do you offer?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q1') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 0 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 0" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                SavaClean offers general cleaning and deep cleaning services for your home. Through our digital-based platform, we make cleaning services more accessible to both clients (including Airbnb owners) and CleanPros.<br><br>
-                As the platform grows over time, we aim to expand the range of services and areas. Please contact SavaClean at <a href="mailto:info@savaclean.com" class="text-primary-500 hover:underline">info@savaclean.com</a> for more information.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a1')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 2 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(1)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Why should I book cleaning services from SavaClean instead of elsewhere?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q2') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 1 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 1" class="px-6 pb-5">
-              <div class="text-slate-600 leading-relaxed space-y-3">
-                <p><strong>✔︎ Hassle-free:</strong> Instant booking process, no back-and-forth emails or calls from agencies to provide quotations</p>
-                <p><strong>✔︎ Flexible:</strong> Book a cleaning session anytime you need at your fingertips.</p>
-                <p><strong>✔︎ Affordable:</strong> You can engage CleanPros repeatedly with transparent pricing.</p>
-                <p>"Tap, Schedule, Sparkle i to je to." SavaClean is Montenegro's first digital cleaning booking platform. SavaClean was originally developed to fulfill its mission in providing clients with hassle-free cleaning services through an accessible digital cleaning service platform while empowering people to build their lives through honest work.</p>
-              </div>
+              <div class="text-slate-600 leading-relaxed space-y-3" v-html="t('welcome.faq.a2')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 3 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(2)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Are your CleanPros trained and background-checked?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q3') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 2 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 2" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Yes. All CleanPros on our platform undergo identity verification, screening, and onboarding to ensure they meet quality and safety standards. While most CleanPros are experienced, we also offer them training to support service delivery.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a3')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 4 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(3)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Do I need to provide cleaning supplies?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q4') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 3 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 3" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Our CleanPros use available cleaning supplies at home. Refer to Cleaning Supplies List for our CleanPros to readily use and perform tasks more efficiently. Our resourceful CleanPros are also trained to make homemade cleaners out of common kitchen ingredients.<br><br>
-                If you are unable to provide any cleaning supplies, please indicate on "Special Instructions" of your booking form that you request your CleanPro to bring theirs or purchase (subject to additional costs).
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a4')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 5 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(4)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Can I request the same CleanPro again?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q5') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 4 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 4" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Yes, subject to your CleanPro's availability. Kindly request your preferred CleanPro under "Special Instructions" of your booking form.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a5')"></div>
             </div>
           </div>
 
           <!-- Booking & Payment Section Header -->
           <div class="mt-8 mb-4">
-            <h3 class="text-xl font-bold text-primary-600 text-center">BOOKING & PAYMENT FAQs</h3>
+            <h3 class="text-xl font-bold text-primary-600 text-center">{{ t('welcome.faq_categories.booking') }}</h3>
           </div>
 
           <!-- FAQ Item 6 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(5)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">How do I book a cleaning service?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q6') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 5 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 5" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Simply create an account on our website, fill in the booking form and submit. You'll get matched with a CleanPro available in your area. Tap, schedule, sparkle i to je to.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a6')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 7 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(6)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">How do I pay for cleaning service?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q7') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 6 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 6" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Payment is due on the same day as your cleaning session. You will receive the payment details beforehand, and you can pay your CleanPro directly via cash or bank transfer.<br><br>
-                Note: Special packages (such as Airbnb Partner Package) may have a different payment arrangement. In those cases, SavaClean will inform you and your CleanPro of the payment arrangement in advance.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a7')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 8 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(7)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">How are the prices and cleaning times determined?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q8') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 7 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 7" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Our services are priced based on the type of cleaning and number of booking hours (minimum 2hours). Prices are transparent with no hidden charges.<br><br>
-                If the cleaning on-site requires more time than what was booked, you may ask your CleanPro to extend the service subject to his/her availability. For transparency, all time extensions must be reported to SavaClean to ensure proper billing. Additional time will be charged at an hourly rate under the type of service (refer to Price List)
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a8')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 9 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(8)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Are there cancellation or rescheduling fees?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q9') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 8 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 8" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                You can cancel or reschedule free of charge up to 24 hours before your scheduled appointment by contacting SavaClean directly. Cancellations within 24 hours may incur a late fee imposed in the next booking.<br><br>
-                To respect our CleanPro's time and dedication, repeated cancellations within 24hours would incur account penalties and reduced priority for future bookings.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a9')"></div>
             </div>
           </div>
 
           <!-- Safety Section Header -->
           <div class="mt-8 mb-4">
-            <h3 class="text-xl font-bold text-primary-600 text-center">SAFETY FAQs</h3>
+            <h3 class="text-xl font-bold text-primary-600 text-center">{{ t('welcome.faq_categories.safety') }}</h3>
           </div>
 
           <!-- FAQ Item 10 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(9)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What happens if something is damaged or valuable is lost during the cleaning?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q10') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 9 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 9" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                To prevent such rare incidents, we strongly encourage you to remove or lock any valuable/fragile possessions away before your cleaning session. Please inform your CleanPro of areas to avoid cleaning, or decorative pieces to handle with care.<br><br>
-                While CleanPros are independent contractors, we take such incidents seriously. Please report any damage/loss as soon as possible. We will work with them to resolve the issue promptly.<br><br>
-                Do note that solicitation of services outside the platform is NOT allowed. SavaClean platform cannot take responsibility for incidents or issues that occur outside our knowledge and system.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a10')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 11 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(10)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Are the CleanPros insured?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q11') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 10 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 10" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                We strongly encourage all CleanPros to carry work insurance. While many CleanPros obtain such coverage, insurance status may vary for each CleanPro.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a11')"></div>
             </div>
           </div>
 
           <!-- CleanPro Section Header -->
           <div class="mt-8 mb-4">
-            <h3 class="text-xl font-bold text-primary-600 text-center">CLEANPRO FAQs</h3>
+            <h3 class="text-xl font-bold text-primary-600 text-center">{{ t('welcome.faq_categories.cleanpro') }}</h3>
           </div>
 
           <!-- FAQ Item 12 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(11)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">What are the minimum job requirements for CleanPro?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q12') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 11 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 11" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                If you align with our mission and "SAFWA" values, you are welcome to apply! Join us as a freelance CleanPro - whether you are a student, homemaker or working professional looking to earn extra income. Fill up the application form here. Please indicate your availability and commitment period as accurately as possible.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a12')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 13 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(12)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">How do I become a CleanPro on the platform?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q13') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 12 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 12" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Join us by submitting the application form here. After a successful screening process, you will complete online onboarding. Once onboarded, you officially join the platform, ready to receive assignments!
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a13')"></div>
             </div>
           </div>
 
           <!-- Other Questions Section Header -->
           <div class="mt-8 mb-4">
-            <h3 class="text-xl font-bold text-primary-600 text-center">OTHER COMMON QUESTIONS</h3>
+            <h3 class="text-xl font-bold text-primary-600 text-center">{{ t('welcome.faq_categories.other') }}</h3>
           </div>
 
           <!-- FAQ Item 14 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(13)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Do you offer recurring cleaning services?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q14') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 13 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 13" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Yes! You can schedule weekly, bi-weekly, or monthly cleanings in advance with our booking form. You can also request under "Special Instructions" in the booking form and we will arrange accordingly.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a14')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 15 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(14)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Can I tip the CleanPro?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q15') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 14 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 14" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Tipping is optional and you can tip in cash directly to your CleanPro after the service is completed. 100% of your tips go to your CleanPro.<br><br>
-                Do note that solicitation of services outside the platform is NOT allowed. SavaClean platform cannot take responsibility for incidents or issues that occur outside our knowledge and system.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a15')"></div>
             </div>
           </div>
 
           <!-- FAQ Item 16 -->
           <div class="faq-item bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden">
             <button @click="toggleFaq(15)" class="w-full px-6 py-5 text-left flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-              <h3 class="text-lg font-semibold text-primary-600">Is this service available in my city?</h3>
+              <h3 class="text-lg font-semibold text-primary-600">{{ t('welcome.faq.q16') }}</h3>
               <svg class="w-6 h-6 text-primary-500 transition-transform duration-300" :class="{ 'rotate-180': activeFaq === 15 }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <div v-show="activeFaq === 15" class="px-6 pb-5">
-              <p class="text-slate-600 leading-relaxed">
-                Enter your city during booking to check availability in your area. We're currently working on expanding to major cities, and internationally.
-              </p>
+              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a16')"></div>
             </div>
           </div>
         </div>
@@ -368,10 +326,10 @@
     <div class="bg-gradient-to-br from-white via-primary-50/20 to-secondary-50/20 py-20">
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto text-center">
-          <h2 class="text-4xl font-bold text-primary-500 mb-8">Our Mission</h2>
+          <h2 class="text-4xl font-bold text-primary-500 mb-8">{{ t('welcome.our_mission') }}</h2>
 
           <p class="text-xl text-slate-700 mb-10 leading-relaxed">
-            To provide clients with hassle-free cleaning services through an accessible digital platform while restoring dignity, purpose, and income to people rebuilding their lives through honest work.
+            {{ t('welcome.mission_text') }}
           </p>
 
           <div class="grid md:grid-cols-2 gap-8 text-left">
@@ -381,9 +339,9 @@
                   <span class="text-2xl">🤝</span>
                 </div>
                 <div>
-                  <h3 class="text-lg font-semibold text-primary-600 mb-3">Respect</h3>
+                  <h3 class="text-lg font-semibold text-primary-600 mb-3">{{ t('welcome.mission_cards.respect_title') }}</h3>
                   <p class="text-slate-600 leading-relaxed">
-                    We believe that all manual labour work deserves respect. No one should feel ashamed for doing what it takes to support themselves and their families. That's why SavaClean aims to create a world where cleaners are empowered, valued and treated with the respect they deserve.
+                    {{ t('welcome.mission_cards.respect_text') }}
                   </p>
                 </div>
               </div>
@@ -395,9 +353,9 @@
                   <span class="text-2xl">💪</span>
                 </div>
                 <div>
-                  <h3 class="text-lg font-semibold text-primary-600 mb-3">Creating Opportunities</h3>
+                  <h3 class="text-lg font-semibold text-primary-600 mb-3">{{ t('welcome.mission_cards.opportunities_title') }}</h3>
                   <p class="text-slate-600 leading-relaxed">
-                    We support not only professional cleaners, but also individuals navigating job loss or life transitions to earn meaningful income towards their success.
+                    {{ t('welcome.mission_cards.opportunities_text') }}
                   </p>
                 </div>
               </div>
@@ -412,25 +370,17 @@
 
       <div class="container mx-auto px-6 relative z-10">
         <div class="text-center mb-16">
-          <h2 class="text-5xl font-bold text-primary-500 mb-6">Our Values</h2>
+          <h2 class="text-5xl font-bold text-primary-500 mb-6">{{ t('welcome.safwa_title') }}</h2>
           <div class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-secondary-300 tracking-wider mb-4">
             SAFWA
           </div>
           <div class="max-w-2xl mx-auto mb-6">
             <p class="text-base text-slate-500 italic mb-2">
-              "Safwa" (صفوة) is an Arabic word meaning "the chosen ones" or "the elite"
+              {{ t('welcome.safwa_subtitle') }}
             </p>
           </div>
           <div class="flex flex-wrap justify-center items-center gap-2 text-sm text-slate-600">
-            <span class="font-semibold">Success/Slava</span>
-            <span class="text-slate-400">|</span>
-            <span class="font-semibold">Adaptability/Agilnost</span>
-            <span class="text-slate-400">|</span>
-            <span class="font-semibold">Family/Familija</span>
-            <span class="text-slate-400">|</span>
-            <span class="font-semibold">Worthy</span>
-            <span class="text-slate-400">|</span>
-            <span class="font-semibold">Aspiring/Aspirativan</span>
+            {{ t('welcome.safwa_categories') }}
           </div>
         </div>
 
@@ -439,9 +389,9 @@
           <div class="value-card value-card-delay-1">
             <div class="value-card-inner">
               <div class="value-letter">S</div>
-              <h3 class="value-title">Success<br><span class="text-sm font-normal text-slate-500">Slava</span></h3>
+              <h3 class="value-title">{{ t('welcome.safwa_values.success_title') }}<br><span class="text-sm font-normal text-slate-500">{{ t('welcome.safwa_values.success_subtitle') }}</span></h3>
               <p class="value-description">
-                We move toward success with every clean home, satisfied client and commitment to high-quality service.
+                {{ t('welcome.safwa_values.success_desc') }}
               </p>
             </div>
           </div>
@@ -450,9 +400,9 @@
           <div class="value-card value-card-delay-2">
             <div class="value-card-inner">
               <div class="value-letter">A</div>
-              <h3 class="value-title">Adaptability<br><span class="text-sm font-normal text-slate-500">Agilnost</span></h3>
+              <h3 class="value-title">{{ t('welcome.safwa_values.adaptability_title') }}<br><span class="text-sm font-normal text-slate-500">{{ t('welcome.safwa_values.adaptability_subtitle') }}</span></h3>
               <p class="value-description">
-                We embrace change by evolving with new times, tools, and technologies to better serve our clients and support our CleanPros.
+                {{ t('welcome.safwa_values.adaptability_desc') }}
               </p>
             </div>
           </div>
@@ -461,9 +411,9 @@
           <div class="value-card value-card-delay-3">
             <div class="value-card-inner">
               <div class="value-letter">F</div>
-              <h3 class="value-title">Family<br><span class="text-sm font-normal text-slate-500">Familija</span></h3>
+              <h3 class="value-title">{{ t('welcome.safwa_values.family_title') }}<br><span class="text-sm font-normal text-slate-500">{{ t('welcome.safwa_values.family_subtitle') }}</span></h3>
               <p class="value-description">
-                We treat every client's home like the care of our own family. We support our CleanPros like family.
+                {{ t('welcome.safwa_values.family_desc') }}
               </p>
             </div>
           </div>
@@ -472,9 +422,9 @@
           <div class="value-card value-card-delay-4">
             <div class="value-card-inner">
               <div class="value-letter">W</div>
-              <h3 class="value-title">Worthy</h3>
+              <h3 class="value-title">{{ t('welcome.safwa_values.worthy_title') }}</h3>
               <p class="value-description">
-                We believe every CleanPro deserves to be trusted and respected just as clients value a clean home.
+                {{ t('welcome.safwa_values.worthy_desc') }}
               </p>
             </div>
           </div>
@@ -483,9 +433,9 @@
           <div class="value-card value-card-delay-5">
             <div class="value-card-inner">
               <div class="value-letter">A</div>
-              <h3 class="value-title">Aspiring<br><span class="text-sm font-normal text-slate-500">Aspirativan</span></h3>
+              <h3 class="value-title">{{ t('welcome.safwa_values.aspiring_title') }}<br><span class="text-sm font-normal text-slate-500">{{ t('welcome.safwa_values.aspiring_subtitle') }}</span></h3>
               <p class="value-description">
-                We aspire to build a better future as we provide more than just a cleaning service, but also to be of service to help people build their hopes, dreams and growth.
+                {{ t('welcome.safwa_values.aspiring_desc') }}
               </p>
             </div>
           </div>
@@ -497,14 +447,14 @@
     <div id="contact-form" class="container mx-auto px-6 py-16">
       <div class="max-w-2xl mx-auto">
         <div class="text-center mb-12">
-          <h2 class="text-4xl font-bold text-primary-500 mb-4">Contact us</h2>
+          <h2 class="text-4xl font-bold text-primary-500 mb-4">{{ t('welcome.contact_title') }}</h2>
         </div>
 
         <form @submit.prevent="submitContact" class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/20">
           <!-- Name Field -->
           <div class="mb-6">
             <label for="name" class="block text-sm font-semibold text-primary-600 mb-2">
-              Name <span class="text-red-500">*</span>
+              {{ t('welcome.contact_form.name_label') }} <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -513,7 +463,7 @@
               @blur="validateField('name')"
               class="w-full px-4 py-3 rounded-xl border transition-all duration-200"
               :class="errors.name ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-primary-400'"
-              placeholder="Your full name"
+              :placeholder="t('welcome.contact_form.name_placeholder')"
               required
             >
             <p v-if="errors.name" class="mt-1 text-sm text-red-500">{{ errors.name }}</p>
@@ -522,7 +472,7 @@
           <!-- Email Field -->
           <div class="mb-6">
             <label for="email" class="block text-sm font-semibold text-primary-600 mb-2">
-              Email <span class="text-red-500">*</span>
+              {{ t('welcome.contact_form.email_label') }} <span class="text-red-500">*</span>
             </label>
             <input
               type="email"
@@ -531,7 +481,7 @@
               @blur="validateField('email')"
               class="w-full px-4 py-3 rounded-xl border transition-all duration-200"
               :class="errors.email ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-primary-400'"
-              placeholder="your@email.com"
+              :placeholder="t('welcome.contact_form.email_placeholder')"
               required
             >
             <p v-if="errors.email" class="mt-1 text-sm text-red-500">{{ errors.email }}</p>
@@ -540,7 +490,7 @@
           <!-- Phone Field -->
           <div class="mb-6">
             <label for="phone" class="block text-sm font-semibold text-primary-600 mb-2">
-              Phone (Optional)
+              {{ t('welcome.contact_form.phone_label') }}
             </label>
             <input
               type="tel"
@@ -549,7 +499,7 @@
               @blur="validateField('phone')"
               class="w-full px-4 py-3 rounded-xl border transition-all duration-200"
               :class="errors.phone ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-primary-400'"
-              placeholder="+1 (555) 123-4567"
+              :placeholder="t('welcome.contact_form.phone_placeholder')"
             >
             <p v-if="errors.phone" class="mt-1 text-sm text-red-500">{{ errors.phone }}</p>
           </div>
@@ -557,7 +507,7 @@
           <!-- Subject Field -->
           <div class="mb-6">
             <label for="subject" class="block text-sm font-semibold text-primary-600 mb-2">
-              Subject <span class="text-red-500">*</span>
+              {{ t('welcome.contact_form.subject_label') }} <span class="text-red-500">*</span>
             </label>
             <select
               id="subject"
@@ -567,12 +517,12 @@
               :class="errors.subject ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-primary-400'"
               required
             >
-              <option value="">Select a subject</option>
-              <option value="general">General Inquiry</option>
-              <option value="booking">Booking Question</option>
-              <option value="support">Customer Support</option>
-              <option value="partnership">Partnership Opportunity</option>
-              <option value="feedback">Feedback</option>
+              <option value="">{{ t('welcome.contact_form.subject_placeholder') }}</option>
+              <option value="general">{{ t('welcome.contact_form.subject_options.general') }}</option>
+              <option value="booking">{{ t('welcome.contact_form.subject_options.booking') }}</option>
+              <option value="support">{{ t('welcome.contact_form.subject_options.support') }}</option>
+              <option value="partnership">{{ t('welcome.contact_form.subject_options.partnership') }}</option>
+              <option value="feedback">{{ t('welcome.contact_form.subject_options.feedback') }}</option>
             </select>
             <p v-if="errors.subject" class="mt-1 text-sm text-red-500">{{ errors.subject }}</p>
           </div>
@@ -580,7 +530,7 @@
           <!-- Message Field -->
           <div class="mb-6">
             <label for="message" class="block text-sm font-semibold text-primary-600 mb-2">
-              Message <span class="text-red-500">*</span>
+              {{ t('welcome.contact_form.message_label') }} <span class="text-red-500">*</span>
             </label>
             <textarea
               id="message"
@@ -589,7 +539,7 @@
               rows="5"
               class="w-full px-4 py-3 rounded-xl border transition-all duration-200 resize-none"
               :class="errors.message ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-primary-400'"
-              placeholder="Tell us how we can help..."
+              :placeholder="t('welcome.contact_form.message_placeholder')"
               required
             ></textarea>
             <p v-if="errors.message" class="mt-1 text-sm text-red-500">{{ errors.message }}</p>
@@ -609,7 +559,7 @@
           <!-- Submit Button -->
           <div class="flex items-center justify-between">
             <p class="text-sm text-slate-500">
-              <span class="text-red-500">*</span> Required fields
+              <span class="text-red-500">*</span> {{ t('welcome.contact_form.required_fields') }}
             </p>
             <button
               type="submit"
@@ -617,13 +567,13 @@
               class="px-8 py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               :class="!isSubmitting && 'hover:shadow-lg transform hover:-translate-y-0.5'"
             >
-              <span v-if="!isSubmitting">Send Message</span>
+              <span v-if="!isSubmitting">{{ t('welcome.contact_form.send') }}</span>
               <span v-else class="flex items-center">
                 <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                Sending...
+                {{ t('welcome.contact_form.sending') }}
               </span>
             </button>
           </div>
@@ -642,6 +592,10 @@
 import { Head, Link } from '@inertiajs/vue3'
 import { ref, reactive } from 'vue'
 import { router } from '@inertiajs/vue3'
+import LanguageSwitcher from '@/Components/LanguageSwitcher.vue'
+import { useTranslations } from '@/Composables/useTranslations'
+
+const { t } = useTranslations()
 
 // Form data
 const form = reactive({
@@ -786,7 +740,7 @@ const submitContact = async () => {
       preserveScroll: true,
       onSuccess: () => {
         submitSuccess.value = true
-        submitMessage.value = 'Thank you for your message! We\'ll get back to you soon.'
+        submitMessage.value = t('welcome.contact_form.success')
 
         // Reset form
         Object.keys(form).forEach(key => {
@@ -797,7 +751,7 @@ const submitContact = async () => {
       },
       onError: (errors) => {
         submitSuccess.value = false
-        submitMessage.value = 'Sorry, there was an error sending your message. Please try again.'
+        submitMessage.value = t('welcome.contact_form.error')
 
         // Handle validation errors from server
         if (errors) {
@@ -815,7 +769,7 @@ const submitContact = async () => {
   } catch (error) {
     isSubmitting.value = false
     submitSuccess.value = false
-    submitMessage.value = 'Sorry, there was an error sending your message. Please try again.'
+    submitMessage.value = t('welcome.contact_form.error')
   }
 }
 </script>

@@ -18,33 +18,31 @@ class CleanerAssignmentService
     /**
      * Assign a cleaner to a booking using round-robin algorithm
      */
-    public function assignCleanerToBooking(Booking $booking, bool $suppressNotifications = false): ?BookingAssignment
+    public function assignCleanerToBooking(Booking $booking): ?BookingAssignment
     {
         try {
             // Check if max attempts reached
             if ($booking->hasReachedMaxAttempts()) {
                 Log::warning("Booking #{$booking->id} has reached max assignment attempts ({$booking->assignment_attempts}/{$booking->max_assignment_attempts})");
                 $booking->update(['status' => 'pending_assignment']);
-                if (!$suppressNotifications) {
-                    $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached');
-                }
+                $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached');
                 return null;
             }
 
             // Get available cleaners for the booking date and time
             $availableCleaners = $this->getAvailableCleaners($booking);
-            
+
             if ($availableCleaners->isEmpty()) {
                 Log::warning("No available cleaners found for booking #{$booking->id} in city #{$booking->city_id}");
                 $booking->update(['status' => 'pending_assignment']);
-                
+
                 // Determine the reason with city context
                 $totalCleaners = User::where('role', 'cleaner')->count();
                 $cityCleaners = User::where('role', 'cleaner')
                     ->where('city_id', $booking->city_id)
                     ->whereNotNull('city_id')
                     ->count();
-                    
+
                 if ($totalCleaners == 0) {
                     $reason = 'No cleaners registered in the system';
                 } elseif ($cityCleaners == 0) {
@@ -56,16 +54,14 @@ class CleanerAssignmentService
                     $cityName = $booking->city->name ?? 'Unknown';
                     $reason = "No cleaners available in {$cityName} for the requested time slot";
                 }
-                
-                if (!$suppressNotifications) {
-                    $this->notifyAdminsOfUnassignedBooking($booking, $reason);
-                }
+
+                $this->notifyAdminsOfUnassignedBooking($booking, $reason);
                 return null;
             }
 
             // Select cleaner using round-robin
             $selectedCleaner = $this->selectCleanerRoundRobin($availableCleaners);
-            
+
             // Create assignment
             $assignment = DB::transaction(function () use ($booking, $selectedCleaner) {
                 // Increment assignment attempts
@@ -92,7 +88,7 @@ class CleanerAssignmentService
             });
 
             Log::info("Cleaner #{$selectedCleaner->id} assigned to booking #{$booking->id} (attempt {$booking->assignment_attempts})");
-            
+
             // Send Telegram notification
             try {
                 $telegramService = new TelegramNotificationService();
@@ -106,7 +102,7 @@ class CleanerAssignmentService
                 Log::error("Failed to send Telegram notification: " . $e->getMessage());
                 // Continue anyway - assignment should still work
             }
-            
+
             return $assignment;
 
         } catch (\Exception $e) {
@@ -134,7 +130,7 @@ class CleanerAssignmentService
                 $query->where('day_of_week', $dayOfWeek)
                     ->where('is_available', true)
                     ->whereTime('from_time', '<=', $bookingTime->format('H:i:s'));
-                    
+
                 // Handle jobs that don't span midnight (end time is after start time)
                 if ($bookingEndTime->format('H:i:s') >= $bookingTime->format('H:i:s')) {
                     $query->whereTime('to_time', '>=', $bookingEndTime->format('H:i:s'));
@@ -146,7 +142,7 @@ class CleanerAssignmentService
             // Exclude cleaners who already have bookings at this time (with smart 1-hour buffer)
             ->whereDoesntHave('assignedBookings', function ($query) use ($bookingDate, $bookingTime, $booking, $dayOfWeek) {
                 $bookingEndTime = $bookingTime->copy()->addHours($booking->hours ?? 2);
-                
+
                 $query->where('date', $bookingDate->format('Y-m-d'))
                     ->where('status', '!=', 'cancelled')
                     ->where('status', '!=', 'completed')
@@ -164,11 +160,11 @@ class CleanerAssignmentService
                                               ->whereRaw('time <= ?', [$bookingEndTime->format('H:i:s')])
                                               // Only apply buffer if existing job doesn't end exactly at cleaner's availability end
                                               ->whereRaw('ADDTIME(time, SEC_TO_TIME(hours * 3600)) != (
-                                                  SELECT to_time 
-                                                  FROM cleaner_availabilities ca 
-                                                  WHERE ca.user_id = users.id 
-                                                  AND ca.day_of_week = ? 
-                                                  AND ca.is_available = true 
+                                                  SELECT to_time
+                                                  FROM cleaner_availabilities ca
+                                                  WHERE ca.user_id = users.id
+                                                  AND ca.day_of_week = ?
+                                                  AND ca.is_available = true
                                                   LIMIT 1
                                               )', [$dayOfWeek]);
                             });
@@ -202,15 +198,13 @@ class CleanerAssignmentService
     /**
      * Reassign booking if cleaner rejects
      */
-    public function reassignBooking(Booking $booking, User $excludeCleaner, bool $suppressNotifications = false): ?BookingAssignment
+    public function reassignBooking(Booking $booking, User $excludeCleaner): ?BookingAssignment
     {
         // Check if max attempts reached
         if ($booking->hasReachedMaxAttempts()) {
             Log::warning("Booking #{$booking->id} has reached max assignment attempts ({$booking->assignment_attempts}/{$booking->max_assignment_attempts})");
             $booking->update(['status' => 'pending_assignment']);
-            if (!$suppressNotifications) {
-                $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached after multiple cleaners did not respond');
-            }
+            $this->notifyAdminsOfUnassignedBooking($booking, 'Maximum assignment attempts reached after multiple cleaners did not respond');
             return null;
         }
 
@@ -223,26 +217,24 @@ class CleanerAssignmentService
         if ($availableCleaners->isEmpty()) {
             Log::warning("No other available cleaners found for booking #{$booking->id}");
             $booking->update(['status' => 'pending_assignment']);
-            
+
             // Notify admins about the unassigned booking
             $totalCleaners = User::where('role', 'cleaner')->count();
             $rejectedCount = is_array($booking->rejected_cleaner_ids) ? count($booking->rejected_cleaner_ids) : 0;
-            
+
             if ($rejectedCount >= $totalCleaners) {
                 $reason = "All {$totalCleaners} cleaners have rejected this booking";
             } else {
                 $reason = "No other cleaners available after rejection (rejected by {$rejectedCount} cleaners)";
             }
-            
-            if (!$suppressNotifications) {
-                $this->notifyAdminsOfUnassignedBooking($booking, $reason);
-            }
+
+            $this->notifyAdminsOfUnassignedBooking($booking, $reason);
             return null;
         }
 
         // Select next cleaner
         $selectedCleaner = $this->selectCleanerRoundRobin($availableCleaners);
-        
+
         // Create new assignment
         return DB::transaction(function () use ($booking, $selectedCleaner) {
             // Increment assignment attempts
@@ -276,21 +268,21 @@ class CleanerAssignmentService
             $admins = User::where('role', 'admin')
                 ->whereNotNull('telegram_phone')
                 ->get();
-            
+
             if ($admins->isEmpty()) {
                 Log::error("No admins with Telegram found to notify about unassigned booking #{$booking->id}");
                 return;
             }
 
             $telegramService = new TelegramNotificationService();
-            
+
             foreach ($admins as $admin) {
                 $message = $this->buildAdminNotificationMessage($booking, $reason);
                 $telegramService->sendTelegramMessage($admin->telegram_phone, $message);
             }
-            
+
             Log::info("Notified {$admins->count()} admin(s) via Telegram about unassigned booking #{$booking->id}");
-            
+
         } catch (\Exception $e) {
             Log::error("Failed to notify admins about unassigned booking: " . $e->getMessage());
         }
@@ -302,9 +294,9 @@ class CleanerAssignmentService
     private function buildAdminNotificationMessage(Booking $booking, string $reason): string
     {
         $bookingDate = $booking->date instanceof Carbon ? $booking->date : Carbon::parse((string) $booking->date);
-        
+
         $cityName = $booking->city->name ?? 'Unknown City';
-        
+
         return "🚨 *URGENT: Unassigned Booking!*\n\n" .
                "⚠️ *Reason:* {$reason}\n\n" .
                "📋 *Booking Details:*\n" .
@@ -326,7 +318,7 @@ class CleanerAssignmentService
     private function hasConflictingPendingAssignment(int $cleanerId, Carbon $bookingDate, Carbon $bookingTime, int $hours): bool
     {
         $bookingEndTime = $bookingTime->copy()->addHours($hours);
-        
+
         return BookingAssignment::where('cleaner_id', $cleanerId)
             ->where('status', 'pending')
             ->whereHas('booking', function ($query) use ($bookingDate, $bookingTime, $bookingEndTime) {

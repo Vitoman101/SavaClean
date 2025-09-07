@@ -1,14 +1,14 @@
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50">
-        <Head title="Profile" />
+        <Head :title="t('profile.title')" />
         
         <!-- Header -->
         <div class="backdrop-blur-sm border-b border-white/20">
             <div class="container mx-auto px-6 py-6">
                 <div class="flex justify-between items-center">
                     <div>
-                        <h1 class="text-3xl font-bold text-primary">My Profile</h1>
-                        <p class="text-base-content/70 mt-1">Manage your account settings and preferences</p>
+                        <h1 class="text-3xl font-bold text-primary">{{ t('profile.my_profile') }}</h1>
+                        <p class="text-base-content/70 mt-1">{{ t('profile.manage_settings') }}</p>
                     </div>
                 </div>
             </div>
@@ -31,16 +31,16 @@
                             <!-- Quick Stats -->
                             <div class="w-full space-y-3">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-slate-600">Member Since</span>
+                                    <span class="text-slate-600">{{ t('profile.member_since') }}</span>
                                     <span class="font-medium">{{ formatDate(props.user.created_at) }}</span>
                                 </div>
                                 <div class="flex justify-between items-center">
-                                    <span class="text-slate-600">Total Bookings</span>
-                                    <span class="font-medium">12</span>
+                                    <span class="text-slate-600">{{ t('profile.total_bookings') }}</span>
+                                    <span class="font-medium">{{ props.bookings_count || 0 }}</span>
                                 </div>
                                 <div class="flex justify-between items-center">
-                                    <span class="text-slate-600">Status</span>
-                                    <span class="badge badge-success">Active</span>
+                                    <span class="text-slate-600">{{ t('profile.status') }}</span>
+                                    <span class="badge badge-success">{{ t('profile.active') }}</span>
                                 </div>
                             </div>
                             
@@ -49,7 +49,7 @@
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
                                     </svg>
-                                    Logout
+                                    {{ t('profile.logout') }}
                                 </button>
                             </div>
                         </div>
@@ -61,13 +61,13 @@
                     <!-- Personal Information -->
                     <div class="card bg-white/80 backdrop-blur-sm shadow-xl border border-white/20">
                         <div class="card-body">
-                            <h3 class="text-xl font-bold text-primary mb-4">Personal Information</h3>
+                            <h3 class="text-xl font-bold text-primary mb-4">{{ t('profile.personal_information') }}</h3>
                             
                             <form @submit.prevent="updateProfile">
                                 <div class="grid md:grid-cols-2 gap-4">
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">First Name</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.first_name') }}</span>
                                         </label>
                                         <input 
                                             type="text" 
@@ -84,7 +84,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Last Name</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.last_name') }}</span>
                                         </label>
                                         <input 
                                             type="text" 
@@ -98,7 +98,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Email</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.email') }}</span>
                                         </label>
                                         <input 
                                             type="email" 
@@ -110,7 +110,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Phone</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.phone') }}</span>
                                         </label>
                                         <input 
                                             type="tel" 
@@ -124,7 +124,7 @@
                                     
                                     <div class="md:col-span-2">
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Address</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.address') }}</span>
                                         </label>
                                         <input 
                                             type="text" 
@@ -136,7 +136,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">City</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.city') }}</span>
                                         </label>
                                         <input 
                                             type="text" 
@@ -147,7 +147,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">ZIP Code</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.zip_code') }}</span>
                                         </label>
                                         <input 
                                             type="text" 
@@ -165,7 +165,7 @@
                                         class="btn btn-primary"
                                         :disabled="profileForm.processing"
                                     >
-                                        <span v-if="!profileForm.processing">Save Changes</span>
+                                        <span v-if="!profileForm.processing">{{ t('profile.save_changes') }}</span>
                                         <span v-else class="loading loading-spinner loading-sm"></span>
                                     </button>
                                 </div>
@@ -176,13 +176,13 @@
                     <!-- Security Settings -->
                     <div class="card bg-white/80 backdrop-blur-sm shadow-xl border border-white/20">
                         <div class="card-body">
-                            <h3 class="text-xl font-bold text-primary mb-4">Security Settings</h3>
+                            <h3 class="text-xl font-bold text-primary mb-4">{{ t('profile.security_settings') }}</h3>
                             
                             <form @submit.prevent="updatePassword">
                                 <div class="space-y-4">
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Current Password</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.current_password') }}</span>
                                         </label>
                                         <input 
                                             type="password" 
@@ -197,7 +197,7 @@
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">New Password</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.new_password') }}</span>
                                         </label>
                                         <input 
                                             type="password" 
@@ -208,12 +208,12 @@
                                         <span v-if="passwordForm.errors.password" class="text-error text-sm mt-1">
                                             {{ passwordForm.errors.password }}
                                         </span>
-                                        <p class="text-sm text-slate-500 mt-1">Password must be at least 8 characters long</p>
+                                        <p class="text-sm text-slate-500 mt-1">{{ t('profile.password_help') }}</p>
                                     </div>
                                     
                                     <div>
                                         <label class="label">
-                                            <span class="label-text text-primary-500 font-medium">Confirm New Password</span>
+                                            <span class="label-text text-primary-500 font-medium">{{ t('profile.confirm_password') }}</span>
                                         </label>
                                         <input 
                                             type="password" 
@@ -229,14 +229,14 @@
                                 
                                 <div class="flex justify-between items-center mt-6">
                                     <p class="text-sm text-slate-600">
-                                        Password last changed: <span class="font-medium">{{ formatPasswordDate(props.user.password_updated_at) }}</span>
+                                        {{ t('profile.password_last_changed') }}: <span class="font-medium">{{ formatPasswordDate(props.user.password_updated_at) }}</span>
                                     </p>
                                     <button 
                                         type="submit" 
                                         class="btn btn-primary"
                                         :disabled="passwordForm.processing"
                                     >
-                                        Update Password
+                                        {{ t('profile.update_password') }}
                                     </button>
                                 </div>
                             </form>
@@ -263,13 +263,17 @@
 import { Head, useForm, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import Dock from '@/Components/Dock.vue'
+import { useTranslations } from '@/Composables/useTranslations'
 
 // Props
 const props = defineProps({
     user: Object,
+    bookings_count: Number,
     mustVerifyEmail: Boolean,
     status: String
 })
+
+const { t } = useTranslations()
 
 // Navigation state
 const currentTab = ref('profile')
@@ -329,10 +333,10 @@ const updateProfile = () => {
     profileForm.patch(route('profile.update'), {
         preserveScroll: true,
         onSuccess: () => {
-            showAlertMessage('Profile updated successfully!')
+            showAlertMessage(t('profile.profile_updated'))
         },
         onError: () => {
-            showAlertMessage('Error updating profile', 'error')
+            showAlertMessage(t('profile.error_updating_profile'), 'error')
         }
     })
 }
@@ -342,10 +346,10 @@ const updatePassword = () => {
         preserveScroll: true,
         onSuccess: () => {
             passwordForm.reset()
-            showAlertMessage('Password updated successfully!')
+            showAlertMessage(t('profile.password_updated'))
         },
         onError: () => {
-            showAlertMessage('Error updating password', 'error')
+            showAlertMessage(t('profile.error_updating_password'), 'error')
         }
     })
 }

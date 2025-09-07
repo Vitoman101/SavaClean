@@ -1,15 +1,12 @@
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50 flex flex-col">
-        <Head title="Book Your Cleaning Service" />
+        <Head :title="t('booking_wizard.title')" />
         
         <!-- Navigation -->
         <nav class="container mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <Link href="/dashboard" class="flex items-center space-x-2">
-                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-300 rounded-lg flex items-center justify-center shadow-lg">
-                        <span class="text-white font-bold text-xl">✨</span>
-                    </div>
-                    <span class="text-2xl font-bold text-primary-500">SavaClean</span>
+                    <img src="/images/logosavaclean.png" alt="SavaClean Logo" class="h-10 md:h-14 w-auto" />
                 </Link>
             </div>
         </nav>
@@ -21,27 +18,27 @@
                 <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-5 m-1 sm:p-6 md:p-8 border border-white/20 overflow-hidden flex flex-col min-h-[500px] sm:min-h-[600px]">
                     <!-- Header -->
                     <div class="text-center mb-4 sm:mb-6">
-                        <h2 class="text-xl sm:text-2xl font-bold text-primary mb-1">Book Your Cleaning Service</h2>
-                        <p class="text-slate-600 text-sm">Fill in the details to schedule your appointment</p>
+                        <h2 class="text-xl sm:text-2xl font-bold text-primary mb-1">{{ t('booking_wizard.header') }}</h2>
+                        <p class="text-slate-600 text-sm">{{ t('booking_wizard.subtitle') }}</p>
                     </div>
 
                     <!-- Progress Steps - DaisyUI Steps Component -->
                     <ul class="steps steps-horizontal w-full mb-6">
                         <li class="step" :class="{ 'step-primary': currentStep >= 1 }">
-                            <span class="hidden sm:inline">Location & Time</span>
-                            <span class="sm:hidden">Location</span>
+                            <span class="hidden sm:inline">{{ t('booking_wizard.steps.location_time') }}</span>
+                            <span class="sm:hidden">{{ t('booking_wizard.steps.location') }}</span>
                         </li>
                         <li class="step" :class="{ 'step-primary': currentStep >= 2 }">
-                            <span class="hidden sm:inline">Service Type</span>
-                            <span class="sm:hidden">Service</span>
+                            <span class="hidden sm:inline">{{ t('booking_wizard.steps.service_type') }}</span>
+                            <span class="sm:hidden">{{ t('booking_wizard.steps.service') }}</span>
                         </li>
                         <li class="step" :class="{ 'step-primary': currentStep >= 3 }">
-                            <span class="hidden sm:inline">Your Details</span>
-                            <span class="sm:hidden">Details</span>
+                            <span class="hidden sm:inline">{{ t('booking_wizard.steps.your_details') }}</span>
+                            <span class="sm:hidden">{{ t('booking_wizard.steps.details') }}</span>
                         </li>
                         <li class="step" :class="{ 'step-primary': currentStep >= 4 }">
-                            <span class="hidden sm:inline">Confirmation</span>
-                            <span class="sm:hidden">Confirm</span>
+                            <span class="hidden sm:inline">{{ t('booking_wizard.steps.confirmation') }}</span>
+                            <span class="sm:hidden">{{ t('booking_wizard.steps.confirm') }}</span>
                         </li>
                     </ul>
 
@@ -51,13 +48,13 @@
                         <div v-show="currentStep === 1" :inert="currentStep !== 1" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
-                                        <h3 class="text-lg font-semibold text-primary">Where and When?</h3>
-                                        <p class="text-sm text-slate-600">Tell us your location and preferred time</p>
+                                        <h3 class="text-lg font-semibold text-primary">{{ t('booking_wizard.step1.title') }}</h3>
+                                        <p class="text-sm text-slate-600">{{ t('booking_wizard.step1.subtitle') }}</p>
                                     </div>
 
                                     <!-- City Dropdown -->
                                     <div>
-                                        <label for="city" class="block text-primary-500 font-medium mb-1">Service City</label>
+                                        <label for="city" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step1.service_city') }}</label>
                                         <select 
                                             id="city"
                                             v-model="form.city_id" 
@@ -65,7 +62,7 @@
                                             required
                                         >
                                             <option disabled value="">
-                                                Select your city
+                                                {{ t('booking_wizard.step1.select_city') }}
                                             </option>
                                             <option 
                                                 v-for="city in cities" 
@@ -79,7 +76,7 @@
 
                                     <!-- Address Input -->
                                     <div>
-                                        <label for="address" class="block text-primary-500 font-medium mb-1">Service Address</label>
+                                        <label for="address" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step1.service_address') }}</label>
                                         <input 
                                             id="address"
                                             v-model="form.address" 
@@ -92,22 +89,22 @@
 
                                     <!-- Date Picker -->
                                     <div>
-                                        <label for="date" class="block text-primary-500 font-medium mb-1">Preferred Date</label>
+                                        <label for="date" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step1.preferred_date') }}</label>
                                         <DatePicker 
                                             v-model="form.date"
                                             :min="minDate"
                                             :max="maxDate"
                                             placeholder="Click to select a date"
                                         />
-                                        <p class="text-sm text-gray-500 mt-1">Select a date between tomorrow and one month from now</p>
+                                        <p class="text-sm text-gray-500 mt-1">{{ t('booking_wizard.step1.date_help') }}</p>
                                     </div>
 
                                     <!-- Time Picker -->
                                     <div>
                                         <label for="time" class="block text-primary-500 font-medium mb-1">
-                                            Start Time
+                                            {{ t('booking_wizard.step1.start_time') }}
                                             <span v-if="checkingAvailability" class="text-xs text-gray-500 ml-2">
-                                                (Checking availability...)
+                                                ({{ t('booking_wizard.step1.checking_availability') }})
                                             </span>
                                         </label>
                                         <select 
@@ -117,7 +114,7 @@
                                             :disabled="checkingAvailability"
                                         >
                                             <option disabled value="">
-                                                {{ checkingAvailability ? 'Checking availability...' : 'Select time' }}
+                                                {{ checkingAvailability ? t('booking_wizard.step1.checking_availability') : t('booking_wizard.step1.select_time') }}
                                             </option>
                                             <option 
                                                 v-for="time in availableTimes" 
@@ -127,16 +124,16 @@
                                                 :class="form.date && timeSlotAvailability[time] === false ? 'text-gray-400' : ''"
                                             >
                                                 {{ time }}
-                                                <span v-if="form.date && timeSlotAvailability[time] === false"> (No cleaners available)</span>
+                                                <span v-if="form.date && timeSlotAvailability[time] === false"> ({{ t('booking_wizard.step1.no_cleaners') }})</span>
                                                 <span v-else-if="form.date && timeSlotAvailability[time] === true" class="text-green-600"> ✓</span>
                                             </option>
                                         </select>
                                         <p v-if="timeWasCleared" class="text-sm text-orange-600 mt-1">
-                                            ⚠️ Your selected time is no longer available for this date. Please choose a different time.
+                                            ⚠️ {{ t('booking_wizard.step1.time_unavailable') }}
                                         </p>
                                         <p v-if="Object.keys(timeSlotAvailability).length > 0 && Object.values(timeSlotAvailability).every(available => !available)" 
                                            class="text-sm text-red-600 mt-1">
-                                            ⚠️ No cleaners available for this date. Please choose a different date.
+                                            ⚠️ {{ t('booking_wizard.step1.no_cleaners_date') }}
                                         </p>
                                         <p v-if="form.errors.time" class="text-sm text-red-600 mt-1">
                                             {{ form.errors.time }}
@@ -146,13 +143,13 @@
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                             </svg>
-                                            🔄 Refreshing availability - someone may have booked this time slot...
+                                            🔄 {{ t('booking_wizard.step1.refreshing_availability') }}
                                         </p>
                                     </div>
 
                                     <!-- Hours Selector -->
                                     <div>
-                                        <label class="block text-primary-500 font-medium mb-1">Number of Hours</label>
+                                        <label class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step1.number_of_hours') }}</label>
                                         <div class="flex gap-2">
                                             <button 
                                                 v-for="hour in [2, 3, 4, 5]" 
@@ -182,7 +179,7 @@
                                         class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="!isStep1Valid"
                                     >
-                                        <span>Continue</span>
+                                        <span>{{ t('booking_wizard.continue') }}</span>
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -194,8 +191,8 @@
                         <div v-show="currentStep === 2" :inert="currentStep !== 2" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
-                                        <h3 class="text-lg font-semibold text-primary">Choose Your Service</h3>
-                                        <p class="text-sm text-slate-600">Select the type of cleaning you need</p>
+                                        <h3 class="text-lg font-semibold text-primary">{{ t('booking_wizard.step2.title') }}</h3>
+                                        <p class="text-sm text-slate-600">{{ t('booking_wizard.step2.subtitle') }}</p>
                                     </div>
 
                                     <!-- Pricing Error Message -->
@@ -203,7 +200,7 @@
                                         <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        <span>Unable to load pricing information. Please try again later or contact support.</span>
+                                        <span>{{ t('booking_wizard.step2.pricing_error') }}</span>
                                     </div>
 
                                     <!-- Service Options -->
@@ -244,7 +241,7 @@
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                         </svg>
-                                        <span>Back</span>
+                                        <span>{{ t('booking_wizard.back') }}</span>
                                     </button>
 
                                     <button
@@ -253,7 +250,7 @@
                                         class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1 sm:space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="!form.serviceType"
                                     >
-                                        <span>Continue</span>
+                                        <span>{{ t('booking_wizard.continue') }}</span>
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -265,13 +262,13 @@
                         <div v-show="currentStep === 3" :inert="currentStep !== 3" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
-                                        <h3 class="text-lg font-semibold text-primary">Your Information</h3>
-                                        <p class="text-sm text-slate-600">We need your contact details</p>
+                                        <h3 class="text-lg font-semibold text-primary">{{ t('booking_wizard.step3.title') }}</h3>
+                                        <p class="text-sm text-slate-600">{{ t('booking_wizard.step3.subtitle') }}</p>
                                     </div>
 
                                     <!-- Name Input -->
                                     <div>
-                                        <label for="name" class="block text-primary-500 font-medium mb-1">Full Name</label>
+                                        <label for="name" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step3.full_name') }}</label>
                                         <input 
                                             id="name"
                                             v-model="form.name" 
@@ -284,7 +281,7 @@
 
                                     <!-- Phone Input -->
                                     <div>
-                                        <label for="phone" class="block text-primary-500 font-medium mb-1">Phone Number</label>
+                                        <label for="phone" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step3.phone_number') }}</label>
                                         <input 
                                             id="phone"
                                             v-model="form.phone" 
@@ -298,7 +295,7 @@
 
                                     <!-- Email Input -->
                                     <div>
-                                        <label for="email" class="block text-primary-500 font-medium mb-1">Email Address</label>
+                                        <label for="email" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step3.email_address') }}</label>
                                         <input 
                                             id="email"
                                             v-model="form.email" 
@@ -308,12 +305,12 @@
                                                      form.email && !isValidEmail ? 'border-red-500' : 'border-gray-200']"
                                             required
                                         />
-                                        <p v-if="form.email && !isValidEmail" class="text-sm text-red-500 mt-1">Please enter a valid email address</p>
+                                        <p v-if="form.email && !isValidEmail" class="text-sm text-red-500 mt-1">{{ t('booking_wizard.step3.email_invalid') }}</p>
                                     </div>
 
                                     <!-- Special Instructions -->
                                     <div>
-                                        <label for="instructions" class="block text-primary-500 font-medium mb-1">Special Instructions (Optional)</label>
+                                        <label for="instructions" class="block text-primary-500 font-medium mb-1">{{ t('booking_wizard.step3.special_instructions') }}</label>
                                         <textarea 
                                             id="instructions"
                                             v-model="form.instructions" 
@@ -333,7 +330,7 @@
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                         </svg>
-                                        <span>Back</span>
+                                        <span>{{ t('booking_wizard.back') }}</span>
                                     </button>
 
                                     <button
@@ -342,7 +339,7 @@
                                         class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1 sm:space-x-2 min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="!isStep3Valid"
                                     >
-                                        <span>Review Booking</span>
+                                        <span>{{ t('booking_wizard.step3.review_booking') }}</span>
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -354,8 +351,8 @@
                         <div v-show="currentStep === 4" :inert="currentStep !== 4" class="flex flex-col min-h-full">
                                 <div class="space-y-4 flex-1 px-1 pb-2 overflow-y-auto">
                                     <div class="text-center mb-4">
-                                        <h3 class="text-lg font-semibold text-primary">Booking Summary</h3>
-                                        <p class="text-sm text-slate-600">Review and confirm your booking</p>
+                                        <h3 class="text-lg font-semibold text-primary">{{ t('booking_wizard.step4.title') }}</h3>
+                                        <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.subtitle') }}</p>
                                     </div>
 
                                     <!-- Booking Summary Card -->
@@ -365,45 +362,45 @@
                                                 <!-- Service Details -->
                                                 <div class="flex justify-between items-start">
                                                     <div>
-                                                        <p class="font-semibold">{{ currentStep >= 4 ? selectedService?.name : 'Service Selection' }}</p>
-                                                        <p class="text-sm text-slate-600">{{ currentStep >= 4 ? form.hours + ' hours' : 'Duration' }}</p>
+                                                        <p class="font-semibold">{{ currentStep >= 4 ? selectedService?.name : t('booking_wizard.step4.service_selection') }}</p>
+                                                        <p class="text-sm text-slate-600">{{ currentStep >= 4 ? form.hours + ' ' + t('booking_wizard.step4.hours') : t('booking_wizard.step4.duration') }}</p>
                                                     </div>
                                                 </div>
 
                                                 <!-- City -->
                                                 <div>
-                                                    <p class="text-sm text-slate-600">City</p>
-                                                    <p class="font-medium">{{ currentStep >= 4 && selectedCity ? selectedCity.display_name : 'To be selected' }}</p>
+                                                    <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.city') }}</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 && selectedCity ? selectedCity.display_name : t('booking_wizard.step4.to_be_selected') }}</p>
                                                 </div>
 
                                                 <!-- Date & Time -->
                                                 <div>
-                                                    <p class="text-sm text-slate-600">Date & Time</p>
-                                                    <p class="font-medium">{{ currentStep >= 4 ? formatDate(form.date) + ' at ' + form.time : 'To be selected' }}</p>
+                                                    <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.date_time') }}</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? formatDate(form.date) + ' ' + t('booking_wizard.step4.at') + ' ' + form.time : t('booking_wizard.step4.to_be_selected') }}</p>
                                                 </div>
 
                                                 <!-- Address -->
                                                 <div>
-                                                    <p class="text-sm text-slate-600">Service Address</p>
-                                                    <p class="font-medium">{{ currentStep >= 4 ? form.address : 'To be provided' }}</p>
+                                                    <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.service_address') }}</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? form.address : t('booking_wizard.step4.to_be_provided') }}</p>
                                                 </div>
 
                                                 <!-- Contact Info -->
                                                 <div>
-                                                    <p class="text-sm text-slate-600">Contact Information</p>
-                                                    <p class="font-medium">{{ currentStep >= 4 ? form.name : 'Your details' }}</p>
-                                                    <p class="text-sm">{{ currentStep >= 4 ? form.phone + ' • ' + form.email : 'Contact information' }}</p>
+                                                    <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.contact_information') }}</p>
+                                                    <p class="font-medium">{{ currentStep >= 4 ? form.name : t('booking_wizard.step4.your_details') }}</p>
+                                                    <p class="text-sm">{{ currentStep >= 4 ? form.phone + ' • ' + form.email : t('booking_wizard.step4.contact_info') }}</p>
                                                 </div>
 
                                                 <!-- Special Instructions -->
                                                 <div v-if="currentStep >= 4 && form.instructions">
-                                                    <p class="text-sm text-slate-600">Special Instructions</p>
+                                                    <p class="text-sm text-slate-600">{{ t('booking_wizard.step4.special_instructions') }}</p>
                                                     <p class="text-sm">{{ form.instructions }}</p>
                                                 </div>
 
                                                 <!-- Total Price -->
                                                 <div class="flex justify-between items-center text-lg">
-                                                    <p class="font-bold">Total Amount</p>
+                                                    <p class="font-bold">{{ t('booking_wizard.step4.total_amount') }}</p>
                                                     <p class="font-bold text-primary">{{ currentStep >= 4 ? formatPrice(totalPrice) : '---' }}</p>
                                                 </div>
                                             </div>
@@ -421,7 +418,7 @@
                                                 />
                                             </div>
                                             <div class="flex-1">
-                                                <span class="label-text text-sm leading-relaxed">I agree to the terms of service and cancellation policy</span>
+                                                <span class="label-text text-sm leading-relaxed">{{ t('booking_wizard.step4.terms_agreement') }}</span>
                                             </div>
                                         </label>
                                     </div>
@@ -437,7 +434,7 @@
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                                         </svg>
-                                        <span>Back</span>
+                                        <span>{{ t('booking_wizard.back') }}</span>
                                     </button>
 
                                     <button
@@ -446,7 +443,7 @@
                                         class="px-4 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-primary-500 to-secondary-300 text-white rounded-xl font-medium hover:scale-[1.02] transform transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-w-[100px] sm:min-w-[140px] justify-center text-sm sm:text-base"
                                         :disabled="!form.termsAccepted || form.processing"
                                     >
-                                        <span v-if="!form.processing" class="flex items-center justify-center">Confirm Booking</span>
+                                        <span v-if="!form.processing" class="flex items-center justify-center">{{ t('booking_wizard.step4.confirm_booking') }}</span>
                                         <span v-else class="flex items-center justify-center">
                                             <svg class="animate-spin -ml-1 mr-3 h-3 w-3 sm:h-4 sm:w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -469,6 +466,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { ref, computed, watch, nextTick } from 'vue'
 import Checkbox from '@/Components/Checkbox.vue'
 import DatePicker from '@/Components/DatePicker.vue'
+import { useTranslations } from '@/Composables/useTranslations'
 
 // Props
 const props = defineProps({
@@ -477,6 +475,8 @@ const props = defineProps({
         default: () => []
     }
 })
+
+const { t } = useTranslations()
 
 // Navigation state
 const currentStep = ref(1)

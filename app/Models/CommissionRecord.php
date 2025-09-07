@@ -45,7 +45,7 @@ class CommissionRecord extends Model
 
     public static function createFromBooking(Booking $booking): self
     {
-        $commissionRate = 25.00;
+        $commissionRate = 20.00;
         $totalAmount = $booking->total_price;
         $platformCommission = $totalAmount * ($commissionRate / 100);
         $cleanerEarnings = $totalAmount - $platformCommission;

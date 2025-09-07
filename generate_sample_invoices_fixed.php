@@ -255,6 +255,6 @@ $revenue = MonthlyInvoice::selectRaw('
 echo "\nRevenue Summary:\n";
 echo "- Total Revenue: $" . number_format($revenue->total_revenue ?? 0, 2) . "\n";
 echo "- Cleaner Earnings: $" . number_format($revenue->cleaner_earnings ?? 0, 2) . "\n";
-echo "- Platform Commission (25%): $" . number_format($revenue->platform_commission ?? 0, 2) . "\n";
+echo "- Platform Commission (20%): $" . number_format($revenue->platform_commission ?? 0, 2) . "\n";
 
 echo "\n✅ Done! Check your admin panel for Monthly Invoices.\n";
