@@ -91,8 +91,8 @@ class Booking extends Model
     {
         return match($this->status) {
             'pending' => 'Pending',
-            'pending_assignment' => 'Finding Cleaner',
-            'assigned' => 'Cleaner Assigned',
+            'pending_assignment' => 'Finding CleanPro',
+            'assigned' => 'CleanPro Assigned',
             'confirmed' => 'Confirmed',
             'in_progress' => 'In Progress',
             'completed' => 'Completed',

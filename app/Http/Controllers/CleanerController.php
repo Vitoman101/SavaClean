@@ -144,6 +144,8 @@ class CleanerController extends Controller
                     'customer_phone' => $booking->phone,
                     'instructions' => $booking->instructions,
                     'total_price' => $booking->total_price,
+                    'currency' => $booking->city ? $booking->city->currency : 'USD',
+                    'currency_symbol' => $this->getCurrencySymbol($booking->city ? $booking->city->currency : 'USD'),
                     'assigned_at' => $assignment->assigned_at->format('Y-m-d H:i'),
                     'responded_at' => $assignment->responded_at ? $assignment->responded_at->format('Y-m-d H:i') : null,
                 ];
@@ -210,6 +212,26 @@ class CleanerController extends Controller
         }
         
         return 'Pending';
+    }
+
+    /**
+     * Get currency symbol based on currency code.
+     */
+    private function getCurrencySymbol(string $currencyCode): string
+    {
+        return match(strtoupper($currencyCode)) {
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'BAM' => 'KM', // Bosnia and Herzegovina convertible mark
+            'RSD' => 'RSD', // Serbian dinar
+            'HRK' => 'kn', // Croatian kuna
+            'JPY' => '¥',
+            'CAD' => 'C$',
+            'AUD' => 'A$',
+            'CHF' => 'CHF',
+            default => $currencyCode, // Fallback to currency code if symbol not found
+        };
     }
 
     /**

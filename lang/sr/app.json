@@ -62,7 +62,10 @@
             "q3": "Da li su vaši CleanPro-ovi obučeni i provereni?",
             "a3": "Da. Svi CleanPro-ovi na našoj platformi prolaze kroz verifikaciju identiteta, proveravanje i uvođenje kako bi se osiguralo da ispunjavaju standarde kvaliteta i bezbednosti. Iako je većina CleanPro-ova iskusna, takođe im nudimo obuku za podršku pružanja usluga.",
             "q4": "Da li treba da obezbedim sredstva za čišćenje?",
-            "a4": "Naši CleanPro-ovi koriste dostupna sredstva za čišćenje kod kuće. Pogledajte listu sredstava za čišćenje koju naši CleanPro-ovi mogu lako koristiti i efikasnije obavljati zadatke. Naši snalažljivi CleanPro-ovi su takođe obučeni da prave domaće sredstva za čišćenje od uobičajenih kuhinjskih sastojaka.<br><br>Ako ne možete da obezbedite nikakva sredstva za čišćenje, molimo navedite u \"Posebnim uputstvima\" na vašem obrascu za rezervaciju da zahtevate da vaš CleanPro ponese svoja ili kupuje (uz dodatne troškove).",
+            "a4_part1": "Naši CleanPro-ovi koriste dostupna sredstva za čišćenje kod kuće. Pogledajte",
+            "a4_link": "Listu Sredstava za Čišćenje",
+            "a4_part2": "koju naši CleanPro-ovi mogu lako koristiti i efikasnije obavljati zadatke. Naši snalažljivi CleanPro-ovi su takođe obučeni da prave domaće sredstva za čišćenje od uobičajenih kuhinjskih sastojaka.",
+            "a4_part3": "Ako ne možete da obezbedite nikakva sredstva za čišćenje, molimo navedite u \"Posebnim uputstvima\" na vašem obrascu za rezervaciju da zahtevate da vaš CleanPro ponese svoja ili kupuje (uz dodatne troškove).",
             "q5": "Mogu li zatražiti istog CleanPro-a ponovno?",
             "a5": "Da, u zavisnosti od dostupnosti vašeg CleanPro-a. Molimo zatražite željenog CleanPro-a u \"Posebnim uputstvima\" na vašem obrascu za rezervaciju.",
             "q6": "Kako da rezervišem uslugu čišćenja?",
@@ -139,6 +142,10 @@
             "affordable": "Pristupačno"
         },
         "contact_title": "Kontaktirajte nas",
+        "cleaning_supplies_title": "Lista Sredstava za Čišćenje",
+        "basic_cleaning_title": "Osnovno Čišćenje - Šta je Uključeno",
+        "deep_cleaning_title": "Dubinsko Čišćenje - Šta je Uključeno",
+        "whats_included": "Šta je uključeno?",
         "contact_form": {
             "name_label": "Ime",
             "name_placeholder": "Vaše puno ime",
@@ -281,8 +288,8 @@
         "status": {
             "completed": "Završeno",
             "pending": "Na čekanju",
-            "finding_cleaner": "Tražimo čistač",
-            "cleaner_assigned": "Čistač dodeljen",
+            "finding_cleaner": "Tražimo CleanPro",
+            "cleaner_assigned": "CleanPro dodeljen",
             "confirmed": "Potvrđeno",
             "in_progress": "U toku",
             "cancelled": "Otkazano",
@@ -325,9 +332,9 @@
         },
         "success_modal": {
             "title": "Rezervacija je uspešno poslata!",
-            "cleaner_assigned": "Čistač je dodeljen i uskoro će potvrditi!",
-            "finding_cleaner": "Tražimo najbolji čistač za vas.",
-            "notification_info": "Bićete obavešteni kada čistač prihvati vaš posao.",
+            "cleaner_assigned": "CleanPro je dodeljen i uskoro će potvrditi!",
+            "finding_cleaner": "Tražimo najbolji CleanPro za vas.",
+            "notification_info": "Bićete obavešteni kada CleanPro prihvati vaš posao.",
             "time_estimate": "Ovo obično traje 5-15 minuta.",
             "continue": "Nastavi"
         }
@@ -420,9 +427,9 @@
             "start_time": "Vreme početka",
             "checking_availability": "Proveravam dostupnost...",
             "select_time": "Izaberite vreme",
-            "no_cleaners": "Nema dostupnih čistača",
+            "no_cleaners": "Nema dostupnih CleanPro-ova",
             "time_unavailable": "Vaše izabrano vreme više nije dostupno za ovaj datum. Molimo izaberite drugo vreme.",
-            "no_cleaners_date": "Nema dostupnih čistača za ovaj datum. Molimo izaberite drugi datum.",
+            "no_cleaners_date": "Nema dostupnih CleanPro-ova za ovaj datum. Molimo izaberite drugi datum.",
             "refreshing_availability": "Osvežavam dostupnost - neko je možda rezervisao ovaj termin...",
             "number_of_hours": "Broj sati"
         },

@@ -529,5 +529,6 @@ For technical questions or issues:
 - Admin panel: `/admin`
 
 ---
+php artisan view:clear && php artisan config:clear && php artisan route:clear && php artisan cache:clear
 
 *Last updated: July 2025*

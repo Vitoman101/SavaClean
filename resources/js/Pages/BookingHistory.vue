@@ -74,8 +74,8 @@
                                     <td class="w-20 sm:w-auto">
                                         <div class="badge badge-sm sm:badge-md text-xs" :class="{
                                             'badge-success': booking.status === 'Completed',
-                                            'badge-warning': booking.status === 'Pending' || booking.status === 'Finding Cleaner',
-                                            'badge-primary': booking.status === 'Cleaner Assigned',
+                                            'badge-warning': booking.status === 'Pending' || booking.status === 'Finding CleanPro',
+                                            'badge-primary': booking.status === 'CleanPro Assigned',
                                             'badge-info': booking.status === 'Confirmed' || booking.status === 'In Progress',
                                             'badge-error': booking.status === 'Cancelled'
                                         }">
@@ -164,8 +164,8 @@
                         </div>
                         <div class="badge text-lg px-4 py-3" :class="{
                             'badge-success': selectedBooking.status === 'Completed',
-                            'badge-warning': selectedBooking.status === 'Pending' || selectedBooking.status === 'Finding Cleaner',
-                            'badge-primary': selectedBooking.status === 'Cleaner Assigned',
+                            'badge-warning': selectedBooking.status === 'Pending' || selectedBooking.status === 'Finding CleanPro',
+                            'badge-primary': selectedBooking.status === 'CleanPro Assigned',
                             'badge-info': selectedBooking.status === 'Confirmed' || selectedBooking.status === 'In Progress',
                             'badge-error': selectedBooking.status === 'Cancelled'
                         }">

@@ -47,12 +47,22 @@
 
           <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 justify-center mb-4">
-            <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#38b6ff] via-[#5ac4ff] to-[#a0d8ff] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
-              {{ t('welcome.basic_cleaning') }}
-            </button>
-            <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#5ce1e6] via-[#7fe8ed] to-[#b3f3f5] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl">
-              {{ t('welcome.deep_cleaning') }}
-            </button>
+            <div class="text-center">
+              <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#38b6ff] via-[#5ac4ff] to-[#a0d8ff] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl block w-full mb-2">
+                {{ t('welcome.basic_cleaning') }}
+              </button>
+              <button @click="showBasicCleaningInfo" class="text-blue-600 hover:text-blue-800 text-sm underline">
+                {{ t('welcome.whats_included') }}
+              </button>
+            </div>
+            <div class="text-center">
+              <button @click="$inertia.visit(route('register'))" class="px-8 py-4 bg-gradient-to-br from-[#5ce1e6] via-[#7fe8ed] to-[#b3f3f5] text-[#1800ad] rounded-xl font-semibold hover:opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl block w-full mb-2">
+                {{ t('welcome.deep_cleaning') }}
+              </button>
+              <button @click="showDeepCleaningInfo" class="text-blue-600 hover:text-blue-800 text-sm underline">
+                {{ t('welcome.whats_included') }}
+              </button>
+            </div>
           </div>
 
           <!-- Airbnb Owner Link -->
@@ -139,7 +149,19 @@
               </svg>
             </button>
             <div v-show="activeFaq === 3" class="px-6 pb-5">
-              <div class="text-slate-600 leading-relaxed" v-html="t('welcome.faq.a4')"></div>
+              <div class="text-slate-600 leading-relaxed space-y-3">
+                <p>
+                  {{ t('welcome.faq.a4_part1') }}
+                  <button 
+                    @click="showCleaningSuppliesList" 
+                    class="text-blue-600 hover:text-blue-800 underline cursor-pointer mx-1"
+                  >
+                    {{ t('welcome.faq.a4_link') }}
+                  </button>
+                  {{ t('welcome.faq.a4_part2') }}
+                </p>
+                <p>{{ t('welcome.faq.a4_part3') }}</p>
+              </div>
             </div>
           </div>
 
@@ -586,6 +608,53 @@
       </div>
     </div>
 
+    <!-- Cleaning Supplies Modal -->
+    <div v-if="showSuppliesModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click="closeSuppliesModal">
+      <div class="bg-white rounded-2xl p-6 max-w-4xl max-h-[90vh] overflow-auto m-4" @click.stop>
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-2xl font-bold text-primary-500">{{ t('welcome.cleaning_supplies_title') }}</h3>
+          <button @click="closeSuppliesModal" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">&times;</button>
+        </div>
+        <div class="text-center">
+          <img :src="suppliesImageUrl" alt="Cleaning Supplies List" class="max-w-full h-auto rounded-lg shadow-lg mx-auto">
+        </div>
+      </div>
+    </div>
+
+    <!-- Basic Cleaning Modal -->
+    <div v-if="showBasicModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click="closeBasicModal">
+      <div class="bg-white rounded-2xl p-6 max-w-6xl max-h-[90vh] overflow-auto m-4" @click.stop>
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-2xl font-bold text-primary-500">{{ t('welcome.basic_cleaning_title') }}</h3>
+          <button @click="closeBasicModal" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">&times;</button>
+        </div>
+        <div class="space-y-4">
+          <img v-for="(image, index) in basicCleaningImages" 
+               :key="index" 
+               :src="image" 
+               :alt="`Basic Cleaning Info ${index + 1}`" 
+               class="w-full h-auto rounded-lg shadow-lg">
+        </div>
+      </div>
+    </div>
+
+    <!-- Deep Cleaning Modal -->
+    <div v-if="showDeepModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click="closeDeepModal">
+      <div class="bg-white rounded-2xl p-6 max-w-6xl max-h-[90vh] overflow-auto m-4" @click.stop>
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-2xl font-bold text-primary-500">{{ t('welcome.deep_cleaning_title') }}</h3>
+          <button @click="closeDeepModal" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">&times;</button>
+        </div>
+        <div class="space-y-4">
+          <img v-for="(image, index) in deepCleaningImages" 
+               :key="index" 
+               :src="image" 
+               :alt="`Deep Cleaning Info ${index + 1}`" 
+               class="w-full h-auto rounded-lg shadow-lg">
+        </div>
+      </div>
+    </div>
+
 </template>
 
 <script setup>
@@ -623,9 +692,51 @@ const submitSuccess = ref(false)
 // FAQ state
 const activeFaq = ref(null)
 
+// Cleaning supplies modal state
+const showSuppliesModal = ref(false)
+const suppliesImageUrl = ref('/images/cleaning_supplies.png')
+
+// Cleaning service info modal state
+const showBasicModal = ref(false)
+const showDeepModal = ref(false)
+const basicCleaningImages = ref([
+  '/images/bd1.jpg',
+  '/images/bd2.jpg'
+])
+const deepCleaningImages = ref([
+  '/images/bd3.jpg',
+  '/images/bd4.jpg'
+])
+
 // Toggle FAQ item
 const toggleFaq = (index) => {
   activeFaq.value = activeFaq.value === index ? null : index
+}
+
+// Cleaning supplies modal functions
+const showCleaningSuppliesList = () => {
+  showSuppliesModal.value = true
+}
+
+const closeSuppliesModal = () => {
+  showSuppliesModal.value = false
+}
+
+// Cleaning service info modal functions
+const showBasicCleaningInfo = () => {
+  showBasicModal.value = true
+}
+
+const showDeepCleaningInfo = () => {
+  showDeepModal.value = true
+}
+
+const closeBasicModal = () => {
+  showBasicModal.value = false
+}
+
+const closeDeepModal = () => {
+  showDeepModal.value = false
 }
 
 // Validation rules
@@ -904,7 +1015,7 @@ const submitContact = async () => {
   animation: float-3 16s infinite reverse;
 }
 
-/* Cleaner image animation */
+/* CleanPro image animation */
 .cleaner-float {
   animation: gentle-float 6s ease-in-out infinite;
 }

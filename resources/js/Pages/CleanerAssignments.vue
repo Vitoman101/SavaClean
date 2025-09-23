@@ -76,7 +76,7 @@
                                         {{ assignment.status }}
                                     </div>
                                     <div class="mt-3">
-                                        <p class="text-2xl font-bold text-primary">${{ assignment.total_price }}</p>
+                                        <p class="text-2xl font-bold text-primary">{{ assignment.currency_symbol }}{{ assignment.total_price }}</p>
                                         <p class="text-xs text-base-content/60">Total earnings</p>
                                     </div>
                                 </div>

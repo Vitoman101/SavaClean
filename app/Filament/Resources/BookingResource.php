@@ -140,8 +140,8 @@ class BookingResource extends Resource
                             ->required()
                             ->options([
                                 'pending' => 'Pending',
-                                'pending_assignment' => 'Finding Cleaner',
-                                'assigned' => 'Cleaner Assigned',
+                                'pending_assignment' => 'Finding CleanPro',
+                                'assigned' => 'CleanPro Assigned',
                                 'confirmed' => 'Confirmed',
                                 'in_progress' => 'In Progress',
                                 'completed' => 'Completed',
@@ -232,8 +232,8 @@ class BookingResource extends Resource
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'pending' => 'Pending',
-                        'pending_assignment' => 'Finding Cleaner',
-                        'assigned' => 'Cleaner Assigned',
+                        'pending_assignment' => 'Finding CleanPro',
+                        'assigned' => 'CleanPro Assigned',
                         'confirmed' => 'Confirmed',
                         'in_progress' => 'In Progress',
                         'completed' => 'Completed',
@@ -328,8 +328,8 @@ class BookingResource extends Resource
                 $telegramService->sendAssignmentNotification($assignment);
                 
                 Notification::make()
-                    ->title('Cleaner Assigned Successfully')
-                    ->body('Notification sent to cleaner via Telegram')
+                    ->title('CleanPro Assigned Successfully')
+                    ->body('Notification sent to CleanPro via Telegram')
                     ->success()
                     ->send();
             } catch (\Exception $e) {

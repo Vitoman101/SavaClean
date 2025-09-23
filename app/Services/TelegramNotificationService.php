@@ -42,18 +42,33 @@ class TelegramNotificationService
             // Prepare message
             $message = $this->buildAssignmentMessage($booking, $confirmUrl, $rejectUrl);
 
-            // Auto-fetch chat ID if not set
+            // Check if cleaner has valid Telegram ID
             if (!$cleaner->telegram_phone || $cleaner->telegram_phone === 'PLACEHOLDER_CHAT_ID') {
-                Log::info("Attempting to auto-fetch chat ID for cleaner #{$cleaner->id} with phone {$cleaner->phone}");
-                $chatId = $this->getChatIdByPhone($cleaner->phone);
-                if ($chatId) {
-                    $cleaner->update(['telegram_phone' => $chatId]);
-                    Log::info("Auto-updated chat ID for cleaner #{$cleaner->id}: {$chatId}");
+                Log::error("Cleaner #{$cleaner->id} ({$cleaner->first_name} {$cleaner->last_name}) has no Telegram ID set. Cannot send assignment notification.");
+                
+                // Notify admin about the missing Telegram ID
+                $adminMessage = "⚠️ *SYSTEM ALERT*\n\n";
+                $adminMessage .= "Failed to send assignment notification!\n\n";
+                $adminMessage .= "Cleaner: {$cleaner->first_name} {$cleaner->last_name} (ID: #{$cleaner->id})\n";
+                $adminMessage .= "Reason: No Telegram ID configured\n";
+                $adminMessage .= "Booking: #{$booking->id} on {$booking->date->format('M j, Y')}\n\n";
+                $adminMessage .= "Please configure the cleaner's Telegram ID in the admin panel.";
+                
+                // Send notification to admin if they have Telegram configured
+                $admin = \App\Models\User::where('role', 'admin')
+                    ->whereNotNull('telegram_phone')
+                    ->where('telegram_phone', '!=', 'PLACEHOLDER_CHAT_ID')
+                    ->first();
+                    
+                if ($admin) {
+                    $this->sendTelegramMessage($admin->telegram_phone, $adminMessage);
                 }
+                
+                return false;
             }
 
             // Send message via Telegram with inline keyboard buttons
-            if ($cleaner->telegram_phone && $cleaner->telegram_phone !== 'PLACEHOLDER_CHAT_ID') {
+            if ($cleaner->telegram_phone) {
                 // Always use inline keyboard buttons with savaclean.com URLs
                 $inlineKeyboard = [
                     [
@@ -74,6 +89,26 @@ class TelegramNotificationService
     }
 
     /**
+     * Get currency symbol based on currency code
+     */
+    private function getCurrencySymbol(string $currencyCode): string
+    {
+        return match(strtoupper($currencyCode)) {
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'BAM' => 'KM', // Bosnia and Herzegovina convertible mark
+            'RSD' => 'RSD', // Serbian dinar
+            'HRK' => 'kn', // Croatian kuna
+            'JPY' => '¥',
+            'CAD' => 'C$',
+            'AUD' => 'A$',
+            'CHF' => 'CHF',
+            default => $currencyCode, // Fallback to currency code if symbol not found
+        };
+    }
+
+    /**
      * Build the assignment message text
      */
     private function buildAssignmentMessage($booking, string $confirmUrl, string $rejectUrl): string
@@ -87,6 +122,8 @@ class TelegramNotificationService
         // Load city relation if not already loaded
         $booking->load('city');
         $cityName = $booking->city ? $booking->city->display_name : 'Unknown City';
+        $currency = $booking->city ? $booking->city->currency : 'USD';
+        $currencySymbol = $this->getCurrencySymbol($currency);
 
         $message = "🧹 *New Cleaning Assignment!*" . PHP_EOL . PHP_EOL;
         $message .= "🏙️ *City:* {$cityName}" . PHP_EOL;
@@ -95,7 +132,7 @@ class TelegramNotificationService
         $message .= "⏰ *Time:* {$booking->time}" . PHP_EOL;
         $message .= "⏱️ *Duration:* {$booking->hours} hours" . PHP_EOL;
         $message .= "📍 *Address:* {$booking->address}" . PHP_EOL;
-        $message .= "💰 *Payment:* $" . $booking->total_price . PHP_EOL . PHP_EOL;
+        $message .= "💰 *Payment:* {$currencySymbol}" . $booking->total_price . PHP_EOL . PHP_EOL;
         
         if ($booking->instructions) {
             $message .= "📝 *Instructions:* {$booking->instructions}" . PHP_EOL . PHP_EOL;
@@ -184,48 +221,4 @@ class TelegramNotificationService
         return $this->sendTelegramMessage($cleaner->telegram_phone, $message, $inlineKeyboard);
     }
 
-    /**
-     * Attempt to get chat ID by looking for recent messages from users
-     * This looks for users who recently messaged the bot and tries to match by first name
-     */
-    public function getChatIdByPhone(string $phone): ?string
-    {
-        try {
-            // Get recent updates from Telegram
-            $response = Http::get("{$this->baseUrl}/getUpdates", [
-                'limit' => 100,
-                'offset' => -100
-            ]);
-
-            if (!$response->successful()) {
-                Log::error("Failed to get Telegram updates: " . $response->body());
-                return null;
-            }
-
-            $updates = $response->json()['result'] ?? [];
-            
-            // Look through recent messages for new chat IDs
-            foreach ($updates as $update) {
-                if (isset($update['message'])) {
-                    $message = $update['message'];
-                    $chatId = $message['chat']['id'] ?? null;
-                    $firstName = $message['from']['first_name'] ?? '';
-                    $messageText = $message['text'] ?? '';
-                    
-                    // Check if this looks like a new user starting the bot
-                    if ($chatId && ($messageText === '/start' || strtolower($messageText) === 'hello')) {
-                        Log::info("Found potential new chat ID: {$chatId} for user: {$firstName}");
-                        return (string) $chatId;
-                    }
-                }
-            }
-
-            Log::info("No new chat ID found in recent messages");
-            return null;
-
-        } catch (\Exception $e) {
-            Log::error("Error fetching chat ID: " . $e->getMessage());
-            return null;
-        }
-    }
 }

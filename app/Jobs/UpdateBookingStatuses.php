@@ -41,14 +41,20 @@ class UpdateBookingStatuses implements ShouldQueue
             $updatedCount += $startedCount;
         }
 
-        // OPTIMIZATION 2: Use bulk updates for completions
-        $completedCount = Booking::where('status', 'in_progress')
+        // Individual updates to trigger Observer for commission creation
+        $bookingsToComplete = Booking::where('status', 'in_progress')
             ->whereIn('date', $dateRange)
             ->whereRaw('ADDTIME(CONCAT(date, " ", time), SEC_TO_TIME(hours * 3600)) <= ?', [$now->format('Y-m-d H:i:s')])
-            ->update(['status' => 'completed']);
+            ->get();
+
+        $completedCount = 0;
+        foreach ($bookingsToComplete as $booking) {
+            $booking->update(['status' => 'completed']); // This triggers Observer for commission creation
+            $completedCount++;
+        }
 
         if ($completedCount > 0) {
-            Log::info("Bulk updated {$completedCount} bookings from 'in_progress' to 'completed'");
+            Log::info("Updated {$completedCount} bookings from 'in_progress' to 'completed' (triggers commission creation)");
             $updatedCount += $completedCount;
         }
 

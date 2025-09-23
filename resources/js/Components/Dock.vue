@@ -1,6 +1,6 @@
 <template>
     <div class="dock fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-sm border-t border-white/30">
-        <!-- Client Dock (for non-cleaners) -->
+        <!-- Client Dock (for non-CleanPros) -->
         <template v-if="!user?.role || user?.role !== 'cleaner'">
             <button :class="{ 'dock-active': currentTab === 'dashboard' }" @click="navigateTo('/dashboard')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -17,7 +17,7 @@
             </button>
         </template>
 
-        <!-- Cleaner Dock -->
+        <!-- CleanPro Dock -->
         <template v-else>
             <button :class="{ 'dock-active': currentTab === 'availability' }" @click="navigateTo('/cleaner/dashboard')">
                 <svg xmlns="http://www.w3.org/2000/svg" class="size-[1.2em]" fill="none" viewBox="0 0 24 24" stroke="currentColor">

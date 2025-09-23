@@ -51,8 +51,8 @@
                                 </div>
                                 <div class="badge" :class="{
                                     'badge-success': activity.status === 'Completed',
-                                    'badge-warning': activity.status === 'Pending' || activity.status === 'Finding Cleaner',
-                                    'badge-primary': activity.status === 'Cleaner Assigned',
+                                    'badge-warning': activity.status === 'Pending' || activity.status === 'Finding CleanPro',
+                                    'badge-primary': activity.status === 'CleanPro Assigned',
                                     'badge-info': activity.status === 'Confirmed' || activity.status === 'In Progress',
                                     'badge-error': activity.status === 'Cancelled',
                                     'badge-ghost': activity.status === 'Getting Started'

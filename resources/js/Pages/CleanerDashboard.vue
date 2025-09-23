@@ -1,6 +1,6 @@
 <template>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-primary-50 to-secondary-50">
-        <Head title="Cleaner Dashboard" />
+        <Head title="CleanPro Dashboard" />
         
         <!-- Main Content -->
         <main class="pb-20"> <!-- Add bottom padding for dock -->
@@ -9,7 +9,7 @@
                 <div class="container mx-auto px-6 py-6">
                     <div class="flex justify-between items-center">
                         <div>
-                            <h1 class="text-3xl font-bold text-primary">Cleaner Dashboard</h1>
+                            <h1 class="text-3xl font-bold text-primary">CleanPro Dashboard</h1>
                             <p class="text-base-content/70 mt-1">Manage your availability and assignments</p>
                         </div>
                         <div class="flex items-center space-x-4">
@@ -180,7 +180,7 @@ const alertMessage = ref('')
 const alertType = ref('success')
 
 // User data
-const user = ref(props.user || { first_name: 'Cleaner', last_name: 'User' })
+const user = ref(props.user || { first_name: 'CleanPro', last_name: 'User' })
 const userInitials = computed(() => {
     return (user.value.first_name[0] + user.value.last_name[0]).toUpperCase()
 })
